@@ -42,11 +42,11 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232E5E3A'/%3E%3Cpath d='M48 16C30 16 17 26 16 44c12-1 28-8 32-28Z' fill='%23FFF8EE'/%3E%3Cpath d='M16 48c7-9 16-16 28-23' stroke='%23E8871E' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"
     />
 
-    <!-- Google Fonts: Playfair Display (headings) & Poppins (body) -->
+    <!-- Google Fonts: Playfair Display, Noto Serif Devanagari (headings) & Poppins (body + Devanagari) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@600;700&family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
 
@@ -101,6 +101,15 @@
       }
     </script>
 
+    <!-- Structured Data: FAQPage (auto-synced with SITE_CONFIG in main.js) -->
+    <script id="faq-schema" type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": []
+      }
+    </script>
+
     <!--
       ====================================================================
       ANALYTICS & TRACKING PLACEHOLDERS (Uncomment & add your real IDs)
@@ -140,14 +149,14 @@
     -->
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <a class="skip-link" href="#main-content" data-i18n="a11y.skipMain">Skip to main content</a>
 
     <!-- Sticky Header -->
     <header id="site-header" class="site-header">
       <div class="container header-inner">
         <a href="#top" class="brand-logo" aria-label="Satvik Foods and Catering Services — Home">
           <span class="brand-wordmark">
-            <span data-config-text="brand.shortName">Satvik</span>
+            <span data-i18n="brand.shortName">Satvik</span>
             <svg
               class="brand-leaf"
               viewBox="0 0 28 28"
@@ -169,21 +178,32 @@
               />
             </svg>
           </span>
-          <span class="brand-subtitle" data-config-text="brand.subtitle"
+          <span class="brand-subtitle" data-i18n="brand.subtitle"
             >Foods &amp; Catering Services</span
           >
         </a>
 
         <nav class="desktop-nav" aria-label="Primary navigation">
-          <a href="#about">About</a>
-          <a href="#services">Services</a>
-          <a href="#menu">Menu</a>
-          <a href="#gallery">Gallery</a>
-          <a href="#contact">Contact</a>
+          <a href="#about" data-i18n="nav.about">About</a>
+          <a href="#services" data-i18n="nav.services">Services</a>
+          <a href="#menu" data-i18n="nav.menu">Menu</a>
+          <a href="#gallery" data-i18n="nav.gallery">Gallery</a>
+          <a href="#contact" data-i18n="nav.contact">Contact</a>
         </nav>
 
         <div class="header-actions">
-          <a href="#enquiry" class="btn btn--primary btn--header">Get a Quote</a>
+          <div class="lang-switcher" role="group" aria-label="Choose language">
+            <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true" lang="en">
+              EN
+            </button>
+            <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false" lang="hi">
+              हिंदी
+            </button>
+            <button type="button" class="lang-btn" data-lang="mr" aria-pressed="false" lang="mr">
+              मराठी
+            </button>
+          </div>
+          <a href="#enquiry" class="btn btn--primary btn--header" data-i18n="nav.quote">Get a Quote</a>
           <button
             type="button"
             id="menu-toggle"
@@ -203,7 +223,7 @@
       <div class="mobile-nav-header">
         <span class="brand-logo">
           <span class="brand-wordmark">
-            <span data-config-text="brand.shortName">Satvik</span>
+            <span data-i18n="brand.shortName">Satvik</span>
             <svg class="brand-leaf" viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">
               <path d="M24 4C13 4 5.5 10.5 5 22c7.5-.5 17-5 19-18Z" fill="#2E5E3A" />
               <path
@@ -215,7 +235,7 @@
               />
             </svg>
           </span>
-          <span class="brand-subtitle" data-config-text="brand.subtitle"
+          <span class="brand-subtitle" data-i18n="brand.subtitle"
             >Foods &amp; Catering Services</span
           >
         </span>
@@ -228,16 +248,32 @@
           <i data-lucide="x" aria-hidden="true"></i>
         </button>
       </div>
+
+      <div class="mobile-lang-row">
+        <span class="mobile-lang-label" data-i18n="nav.languageLabel">Language</span>
+        <div class="lang-switcher lang-switcher--mobile" role="group" aria-label="Choose language">
+          <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true" lang="en">
+            English
+          </button>
+          <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false" lang="hi">
+            हिंदी
+          </button>
+          <button type="button" class="lang-btn" data-lang="mr" aria-pressed="false" lang="mr">
+            मराठी
+          </button>
+        </div>
+      </div>
+
       <nav class="mobile-nav-links" aria-label="Mobile navigation links">
-        <a href="#about">About Us</a>
-        <a href="#why-us">Why Choose Us</a>
-        <a href="#services">Services</a>
-        <a href="#menu">Menu &amp; Packages</a>
-        <a href="#gallery">Photo Gallery</a>
-        <a href="#reviews">Client Reviews</a>
-        <a href="#enquiry">Get a Quote</a>
-        <a href="#contact">Contact &amp; Map</a>
-        <a href="links.html">Quick Links</a>
+        <a href="#about" data-i18n="mobileNav.about">About Us</a>
+        <a href="#why-us" data-i18n="mobileNav.whyUs">Why Choose Us</a>
+        <a href="#services" data-i18n="mobileNav.services">Services</a>
+        <a href="#menu" data-i18n="mobileNav.menu">Menu &amp; Packages</a>
+        <a href="#gallery" data-i18n="mobileNav.gallery">Photo Gallery</a>
+        <a href="#reviews" data-i18n="mobileNav.reviews">Client Reviews</a>
+        <a href="#enquiry" data-i18n="mobileNav.enquiry">Get a Quote</a>
+        <a href="#contact" data-i18n="mobileNav.contact">Contact &amp; Map</a>
+        <a href="links.html" data-i18n="mobileNav.links">Quick Links</a>
       </nav>
       <div class="mobile-nav-cta">
         <a
@@ -248,7 +284,7 @@
           rel="noopener noreferrer"
         >
           <i data-lucide="message-circle" aria-hidden="true"></i>
-          <span>WhatsApp Us</span>
+          <span data-i18n="cta.whatsappUs">WhatsApp Us</span>
         </a>
         <a href="tel:+919000000000" data-config-href="phone" class="btn btn--outline-green btn--full">
           <i data-lucide="phone" aria-hidden="true"></i>
@@ -274,11 +310,13 @@
         </div>
 
         <div class="container hero-content">
-          <p class="hero-location">Nere–Panvel, Navi Mumbai &middot; 100% Pure Vegetarian</p>
-          <h1 class="hero-title" data-config-text="brand.tagline">
+          <p class="hero-location" data-i18n="hero.location">
+            Nere–Panvel, Navi Mumbai &middot; 100% Pure Vegetarian
+          </p>
+          <h1 class="hero-title" data-i18n="brand.tagline">
             Pure Veg. Home-Style. Served with Care.
           </h1>
-          <p class="hero-subtext" data-config-text="brand.heroSubtext">
+          <p class="hero-subtext" data-i18n="brand.heroSubtext">
             Wholesome pure-vegetarian catering for weddings, poojas, corporate meals, and family
             functions across Nere–Panvel &amp; Navi Mumbai.
           </p>
@@ -291,10 +329,10 @@
               rel="noopener noreferrer"
             >
               <i data-lucide="message-circle" aria-hidden="true"></i>
-              <span>Get a Quote on WhatsApp</span>
+              <span data-i18n="hero.ctaPrimary">Get a Quote on WhatsApp</span>
             </a>
             <a href="#menu" class="btn btn--ghost-light btn--lg">
-              <span>View Menu</span>
+              <span data-i18n="hero.ctaSecondary">View Menu</span>
               <i data-lucide="chevron-down" aria-hidden="true"></i>
             </a>
           </div>
@@ -317,19 +355,19 @@
           <div class="trust-grid">
             <div class="trust-item">
               <span class="trust-value" data-count-target="500" data-count-suffix="+">500+</span>
-              <span class="trust-label">Events</span>
+              <span class="trust-label" data-i18n="stats.events">Events</span>
             </div>
             <div class="trust-item">
               <span class="trust-value" data-count-target="10" data-count-suffix="+">10+</span>
-              <span class="trust-label">Years</span>
+              <span class="trust-label" data-i18n="stats.years">Years</span>
             </div>
             <div class="trust-item">
               <span class="trust-value" data-count-target="100" data-count-suffix="%">100%</span>
-              <span class="trust-label">Pure Veg</span>
+              <span class="trust-label" data-i18n="stats.pureVeg">Pure Veg</span>
             </div>
             <div class="trust-item">
               <span class="trust-value trust-value--text">FSSAI</span>
-              <span class="trust-label">Certified</span>
+              <span class="trust-label" data-i18n="stats.certified">Certified</span>
             </div>
           </div>
         </div>
@@ -340,26 +378,28 @@
         <div class="container">
           <div class="about-grid">
             <div class="about-copy" data-aos="fade-up">
-              <p class="section-kicker">Our Story</p>
-              <h2 class="section-title">Home-style purity crafted for every gathering</h2>
-              <p>
+              <p class="section-kicker" data-i18n="about.kicker">Our Story</p>
+              <h2 class="section-title" data-i18n="about.title">
+                Home-style purity crafted for every gathering
+              </h2>
+              <p data-i18n="about.p1">
                 Rooted in Nere–Panvel, Satvik Foods and Catering Services was founded with one simple
                 promise: to serve celebration meals that taste just as warm, fresh, and comforting as
                 a festive lunch cooked in a family kitchen. Every dish is prepared in our strictly
                 100% pure-vegetarian kitchen using hand-picked produce, pure ghee, and balanced spices.
               </p>
-              <p>
+              <p data-i18n="about.p2">
                 Whether you are hosting an intimate Satyanarayan pooja at home, daily corporate lunches
                 in Navi Mumbai, or a grand 600-guest wedding reception, our experienced cooks and
                 courteous service staff take care of every detail so you can welcome your guests with
                 complete peace of mind.
               </p>
               <div class="about-meta">
-                <span>Strictly 100% Pure Veg Kitchen</span>
+                <span data-i18n="about.meta1">Strictly 100% Pure Veg Kitchen</span>
                 <span aria-hidden="true">&middot;</span>
-                <span>Dedicated Jain Preparation</span>
+                <span data-i18n="about.meta2">Dedicated Jain Preparation</span>
                 <span aria-hidden="true">&middot;</span>
-                <span>Serving Panvel &amp; Navi Mumbai</span>
+                <span data-i18n="about.meta3">Serving Panvel &amp; Navi Mumbai</span>
               </div>
             </div>
 
@@ -382,39 +422,12 @@
       <section id="why-us" class="section section--warm">
         <div class="container">
           <div class="section-header" data-aos="fade-up">
-            <p class="section-kicker">The Satvik Promise</p>
-            <h2 class="section-title">Why families &amp; offices choose us</h2>
+            <p class="section-kicker" data-i18n="why.kicker">The Satvik Promise</p>
+            <h2 class="section-title" data-i18n="why.title">Why families &amp; offices choose us</h2>
           </div>
 
           <div id="why-grid" class="why-grid">
-            <article class="why-card">
-              <div class="icon-badge icon-badge--green" aria-hidden="true">
-                <i data-lucide="leaf"></i>
-              </div>
-              <h3>Fresh Ingredients</h3>
-              <p>Farm-sourced seasonal vegetables, pure ghee, and freshly ground spices every morning.</p>
-            </article>
-            <article class="why-card">
-              <div class="icon-badge icon-badge--green" aria-hidden="true">
-                <i data-lucide="shield-check"></i>
-              </div>
-              <h3>Hygienic Kitchen</h3>
-              <p>Dedicated pure-veg cooking vessels, sanitized prep stations, and gloved serving staff.</p>
-            </article>
-            <article class="why-card">
-              <div class="icon-badge icon-badge--green" aria-hidden="true">
-                <i data-lucide="clock"></i>
-              </div>
-              <h3>On-Time Delivery</h3>
-              <p>Punctual setup across Panvel and Navi Mumbai so every meal is served piping hot.</p>
-            </article>
-            <article class="why-card">
-              <div class="icon-badge icon-badge--green" aria-hidden="true">
-                <i data-lucide="sliders-horizontal"></i>
-              </div>
-              <h3>Customisable Menus</h3>
-              <p>Tailor spice levels, regional Maharashtrian or North Indian dishes, and Jain options.</p>
-            </article>
+            <!-- Hydrated in selected language by assets/js/main.js -->
           </div>
         </div>
       </section>
@@ -423,15 +436,17 @@
       <section id="services" class="section section--cream section--with-bottom-wave">
         <div class="container">
           <div class="section-header" data-aos="fade-up">
-            <p class="section-kicker">What We Cater</p>
-            <h2 class="section-title">Pure-veg catering for every occasion</h2>
-            <p class="section-subtitle">
+            <p class="section-kicker" data-i18n="servicesSection.kicker">What We Cater</p>
+            <h2 class="section-title" data-i18n="servicesSection.title">
+              Pure-veg catering for every occasion
+            </h2>
+            <p class="section-subtitle" data-i18n="servicesSection.subtitle">
               Tap Enquire on any service to message us directly on WhatsApp with your event details.
             </p>
           </div>
 
           <div id="services-grid" class="services-grid">
-            <!-- Hydrated from SITE_CONFIG.services in assets/js/main.js -->
+            <!-- Hydrated from SITE_CONFIG in assets/js/main.js -->
           </div>
         </div>
 
@@ -449,22 +464,164 @@
       <!-- 6. MENU / PACKAGES SECTION -->
       <section id="menu" class="section section--sand">
         <div class="container">
-          <div class="section-header" data-aos="fade-up">
-            <p class="section-kicker">Sample Thali &amp; Buffet Menus</p>
-            <h2 class="section-title">Transparent per-plate packages</h2>
-            <p class="section-subtitle">
-              Every package can be tailored to Maharashtrian, North Indian, Gujarati, or strictly Jain
-              preferences.
+          <!-- Print-only branded sheet header (visible when saving/printing PDF) -->
+          <div class="print-sheet-header" aria-hidden="true">
+            <h2 data-i18n="brand.fullName">Satvik Foods and Catering Services</h2>
+            <p data-i18n="brand.tagline">Pure Veg. Home-Style. Served with Care.</p>
+            <p>
+              <span data-i18n="contactSection.address">Nere, Panvel, Navi Mumbai, Maharashtra 410206</span>
+              &middot;
+              <span data-config-text="contact.phoneDisplay">+91 90000 00000</span>
             </p>
           </div>
 
-          <div id="packages-grid" class="packages-grid">
-            <!-- Hydrated from SITE_CONFIG.packages in assets/js/main.js -->
+          <div class="section-header menu-header-row" data-aos="fade-up">
+            <div>
+              <p class="section-kicker" data-i18n="menuSection.kicker">Sample Thali &amp; Buffet Menus</p>
+              <h2 class="section-title" data-i18n="menuSection.title">Transparent per-plate packages</h2>
+              <p class="section-subtitle" data-i18n="menuSection.subtitle">
+                Every package can be tailored to Maharashtrian, North Indian, Gujarati, or strictly Jain
+                preferences.
+              </p>
+            </div>
+            <div class="menu-share-actions">
+              <button type="button" id="share-menu-whatsapp" class="btn btn--green btn--sm">
+                <i data-lucide="share-2" aria-hidden="true"></i>
+                <span data-i18n="menuActions.shareWhatsApp">Share Menu on WhatsApp</span>
+              </button>
+              <button type="button" id="print-menu-btn" class="btn btn--outline-green btn--sm">
+                <i data-lucide="printer" aria-hidden="true"></i>
+                <span data-i18n="menuActions.printPdf">Save / Print Menu PDF</span>
+              </button>
+            </div>
           </div>
 
-          <p class="packages-note" data-config-text="packages.note">
+          <!-- Cuisine & Dietary Filter Tabs -->
+          <div
+            id="cuisine-tabs"
+            class="cuisine-tabs"
+            role="tablist"
+            aria-label="Filter menus by cuisine and dietary style"
+            data-aos="fade-up"
+          >
+            <!-- Rendered in active language by assets/js/main.js -->
+          </div>
+
+          <!-- Curated Cuisine Spotlight Panel (shown when a specific cuisine tab is selected) -->
+          <div id="cuisine-spotlight" class="cuisine-spotlight" role="tabpanel" hidden></div>
+
+          <div id="packages-grid" class="packages-grid">
+            <!-- Hydrated from SITE_CONFIG in assets/js/main.js -->
+          </div>
+
+          <p class="packages-note" data-i18n="menuSection.note">
             Minimum 50 plates. Prices indicative. Custom &amp; Jain menus available on request.
           </p>
+
+          <!-- Interactive Per-Plate Budget Estimator & Customiser -->
+          <div id="budget-estimator" class="estimator-card" data-aos="fade-up">
+            <div class="estimator-head">
+              <div>
+                <p class="section-kicker" data-i18n="estimator.kicker">Quick Budget Calculator</p>
+                <h3 class="estimator-title" data-i18n="estimator.title">
+                  Estimate your event catering budget
+                </h3>
+              </div>
+              <p class="estimator-subtitle" data-i18n="estimator.subtitle">
+                Choose a package, guest count, and optional counters to send your exact requirement on WhatsApp.
+              </p>
+            </div>
+
+            <div class="estimator-body">
+              <div class="estimator-controls">
+                <div class="estimator-block">
+                  <span class="estimator-label" data-i18n="estimator.stepPackage">1. Select Package</span>
+                  <div id="estimator-packages" class="estimator-pkg-group" role="radiogroup" aria-label="Package tier">
+                    <!-- Hydrated by main.js -->
+                  </div>
+                </div>
+
+                <div class="estimator-block">
+                  <div class="estimator-guests-header">
+                    <label for="estimator-guests-input" class="estimator-label" data-i18n="estimator.stepGuests">
+                      2. Number of Guests
+                    </label>
+                    <div class="estimator-guests-input-wrap">
+                      <input
+                        type="number"
+                        id="estimator-guests-input"
+                        min="50"
+                        max="1000"
+                        step="10"
+                        value="150"
+                        inputmode="numeric"
+                        aria-label="Number of guests"
+                      />
+                      <span data-i18n="estimator.platesUnit">plates</span>
+                    </div>
+                  </div>
+                  <input
+                    type="range"
+                    id="estimator-guests-range"
+                    class="estimator-range"
+                    min="50"
+                    max="1000"
+                    step="10"
+                    value="150"
+                    aria-label="Slide to choose guest count"
+                  />
+                  <div class="estimator-range-marks" aria-hidden="true">
+                    <span>50</span>
+                    <span>250</span>
+                    <span>500</span>
+                    <span>750</span>
+                    <span>1,000</span>
+                  </div>
+                </div>
+
+                <div class="estimator-block">
+                  <span class="estimator-label" data-i18n="estimator.stepAddons">
+                    3. Optional Add-ons (Per Plate)
+                  </span>
+                  <div id="estimator-addons" class="estimator-addons-grid">
+                    <!-- Hydrated by main.js -->
+                  </div>
+                </div>
+              </div>
+
+              <aside class="estimator-summary" aria-live="polite">
+                <div class="estimator-summary-row">
+                  <span data-i18n="estimator.selectedPkgLabel">Selected Package</span>
+                  <strong id="est-summary-pkg">Gold (₹350)</strong>
+                </div>
+                <div class="estimator-summary-row">
+                  <span data-i18n="estimator.perPlateLabel">Indicative Rate</span>
+                  <strong id="est-per-plate" class="tabular-num">₹350 / plate</strong>
+                </div>
+                <div class="estimator-summary-row">
+                  <span data-i18n="estimator.guestsLabel">Estimated Guests</span>
+                  <strong id="est-guests-count" class="tabular-num">150</strong>
+                </div>
+                <div class="estimator-total-box">
+                  <span data-i18n="estimator.totalLabel">Indicative Total</span>
+                  <strong id="est-total-amount" class="estimator-total-value tabular-num">₹52,500</strong>
+                </div>
+                <p class="estimator-disclaimer" data-i18n="estimator.disclaimer">
+                  Indicative estimate only. Final quote depends on exact menu &amp; venue logistics.
+                </p>
+                <a
+                  id="est-whatsapp-cta"
+                  href="https://wa.me/919000000000"
+                  class="btn btn--primary btn--full btn--lg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <i data-lucide="message-circle" aria-hidden="true"></i>
+                  <span data-i18n="estimator.cta">Send This Estimate on WhatsApp</span>
+                </a>
+              </aside>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -472,16 +629,16 @@
       <section id="gallery" class="section section--cream">
         <div class="container">
           <div class="section-header" data-aos="fade-up">
-            <p class="section-kicker">From Our Kitchen &amp; Events</p>
-            <h2 class="section-title">A glimpse of our pure-veg spreads</h2>
-            <p class="section-subtitle">
+            <p class="section-kicker" data-i18n="gallerySection.kicker">From Our Kitchen &amp; Events</p>
+            <h2 class="section-title" data-i18n="gallerySection.title">A glimpse of our pure-veg spreads</h2>
+            <p class="section-subtitle" data-i18n="gallerySection.subtitle">
               Tap any photograph to zoom in and swipe through our sample thalis, buffets, and festive
               sweets.
             </p>
           </div>
 
           <div id="gallery-grid" class="gallery-grid">
-            <!-- 9 GLightbox photos hydrated from SITE_CONFIG.images.gallery -->
+            <!-- 9 GLightbox photos hydrated from SITE_CONFIG -->
           </div>
         </div>
       </section>
@@ -490,13 +647,13 @@
       <section id="reviews" class="section section--warm section--with-bottom-wave">
         <div class="container">
           <div class="section-header" data-aos="fade-up">
-            <p class="section-kicker">Guest Love</p>
-            <h2 class="section-title">Trusted by families across Panvel</h2>
+            <p class="section-kicker" data-i18n="reviewsSection.kicker">Guest Love</p>
+            <h2 class="section-title" data-i18n="reviewsSection.title">Trusted by families across Panvel</h2>
           </div>
 
           <div class="swiper reviews-swiper" data-aos="fade-up" data-aos-delay="80">
             <div id="reviews-wrapper" class="swiper-wrapper">
-              <!-- 4 Testimonials hydrated from SITE_CONFIG.testimonials -->
+              <!-- 4 Testimonials hydrated from SITE_CONFIG -->
             </div>
             <div class="swiper-pagination reviews-pagination"></div>
           </div>
@@ -518,25 +675,25 @@
         <div class="container">
           <div class="enquiry-layout">
             <div class="enquiry-intro" data-aos="fade-up">
-              <p class="section-kicker">Instant WhatsApp Quote</p>
-              <h2 class="section-title">Plan your menu with us</h2>
-              <p>
+              <p class="section-kicker" data-i18n="enquiry.kicker">Instant WhatsApp Quote</p>
+              <h2 class="section-title" data-i18n="enquiry.title">Plan your menu with us</h2>
+              <p data-i18n="enquiry.intro">
                 Share your event date, expected guest count, and preferred dishes. When you tap
-                <strong>Send Quote Request on WhatsApp</strong>, your details open neatly formatted in
-                WhatsApp so we can reply quickly with a custom menu and tasting schedule.
+                Send Quote Request on WhatsApp, your details open neatly formatted in WhatsApp so we
+                can reply quickly with a custom menu and tasting schedule.
               </p>
               <ul class="enquiry-highlights">
                 <li>
                   <i data-lucide="check-circle-2" aria-hidden="true"></i>
-                  <span>Quick response during 8:00 AM – 9:00 PM daily</span>
+                  <span data-i18n="enquiry.highlight1">Quick response during 8:00 AM – 9:00 PM daily</span>
                 </li>
                 <li>
                   <i data-lucide="check-circle-2" aria-hidden="true"></i>
-                  <span>Customisable spice levels &amp; no-onion-garlic counters</span>
+                  <span data-i18n="enquiry.highlight2">Customisable spice levels &amp; no-onion-garlic counters</span>
                 </li>
                 <li>
                   <i data-lucide="check-circle-2" aria-hidden="true"></i>
-                  <span>Direct WhatsApp message — no account or form spam</span>
+                  <span data-i18n="enquiry.highlight3">Direct WhatsApp message — no account or form spam</span>
                 </li>
               </ul>
             </div>
@@ -545,20 +702,27 @@
               <form id="enquiry-form" novalidate>
                 <div class="form-grid">
                   <div class="form-group">
-                    <label for="enquiry-name">Full Name <span aria-hidden="true">*</span></label>
+                    <label for="enquiry-name">
+                      <span data-i18n="enquiry.labelName">Full Name</span>
+                      <span aria-hidden="true">*</span>
+                    </label>
                     <input
                       type="text"
                       id="enquiry-name"
                       name="name"
                       autocomplete="name"
                       placeholder="e.g. Snehal Kulkarni"
+                      data-i18n-placeholder="enquiry.placeholderName"
                       required
                     />
                     <span class="field-error" id="enquiry-name-error" role="alert"></span>
                   </div>
 
                   <div class="form-group">
-                    <label for="enquiry-phone">Phone / WhatsApp <span aria-hidden="true">*</span></label>
+                    <label for="enquiry-phone">
+                      <span data-i18n="enquiry.labelPhone">Phone / WhatsApp</span>
+                      <span aria-hidden="true">*</span>
+                    </label>
                     <input
                       type="tel"
                       id="enquiry-phone"
@@ -566,34 +730,37 @@
                       autocomplete="tel"
                       inputmode="tel"
                       placeholder="e.g. 98200 12345"
+                      data-i18n-placeholder="enquiry.placeholderPhone"
                       required
                     />
                     <span class="field-error" id="enquiry-phone-error" role="alert"></span>
                   </div>
 
                   <div class="form-group">
-                    <label for="enquiry-event-type">Event Type <span aria-hidden="true">*</span></label>
+                    <label for="enquiry-event-type">
+                      <span data-i18n="enquiry.labelEvent">Event Type</span>
+                      <span aria-hidden="true">*</span>
+                    </label>
                     <select id="enquiry-event-type" name="eventType" required>
                       <option value="">Select event type</option>
-                      <option value="Weddings &amp; Receptions">Weddings &amp; Receptions</option>
-                      <option value="Corporate Monthly Meals">Corporate Monthly Meals</option>
-                      <option value="Birthday &amp; Family Functions">Birthday &amp; Family Functions</option>
-                      <option value="Pooja &amp; Religious Events">Pooja &amp; Religious Events</option>
-                      <option value="Bulk / Party Orders">Bulk / Party Orders</option>
-                      <option value="Jain &amp; No Onion-Garlic Menus">Jain &amp; No Onion-Garlic Menus</option>
-                      <option value="Other Celebration">Other Celebration</option>
                     </select>
                     <span class="field-error" id="enquiry-event-type-error" role="alert"></span>
                   </div>
 
                   <div class="form-group">
-                    <label for="enquiry-date">Event Date <span aria-hidden="true">*</span></label>
+                    <label for="enquiry-date">
+                      <span data-i18n="enquiry.labelDate">Event Date</span>
+                      <span aria-hidden="true">*</span>
+                    </label>
                     <input type="date" id="enquiry-date" name="date" required />
                     <span class="field-error" id="enquiry-date-error" role="alert"></span>
                   </div>
 
                   <div class="form-group form-group--full">
-                    <label for="enquiry-guests">Estimated Guests <span aria-hidden="true">*</span></label>
+                    <label for="enquiry-guests">
+                      <span data-i18n="enquiry.labelGuests">Estimated Guests</span>
+                      <span aria-hidden="true">*</span>
+                    </label>
                     <input
                       type="number"
                       id="enquiry-guests"
@@ -603,25 +770,29 @@
                       step="10"
                       inputmode="numeric"
                       placeholder="e.g. 150 (minimum 50 plates for buffet packages)"
+                      data-i18n-placeholder="enquiry.placeholderGuests"
                       required
                     />
                     <span class="field-error" id="enquiry-guests-error" role="alert"></span>
                   </div>
 
                   <div class="form-group form-group--full">
-                    <label for="enquiry-message">Message / Menu Preferences</label>
+                    <label for="enquiry-message" data-i18n="enquiry.labelMessage">
+                      Message / Menu Preferences
+                    </label>
                     <textarea
                       id="enquiry-message"
                       name="message"
                       rows="3"
                       placeholder="Preferred package (Silver / Gold / Platinum), venue area in Panvel or Navi Mumbai, Jain requirements, etc."
+                      data-i18n-placeholder="enquiry.placeholderMessage"
                     ></textarea>
                   </div>
                 </div>
 
                 <button type="submit" id="enquiry-submit" class="btn btn--primary btn--full btn--lg">
                   <i data-lucide="message-circle" aria-hidden="true"></i>
-                  <span>Send Quote Request on WhatsApp</span>
+                  <span data-i18n="enquiry.submit">Send Quote Request on WhatsApp</span>
                 </button>
 
                 <div id="enquiry-feedback" class="enquiry-feedback" role="status" aria-live="polite" hidden></div>
@@ -631,12 +802,33 @@
         </div>
       </section>
 
+      <!-- FAQ ACCORDION SECTION -->
+      <section id="faq" class="section section--sand">
+        <div class="container">
+          <div class="section-header" data-aos="fade-up">
+            <p class="section-kicker" data-i18n="faqSection.kicker">Common Questions</p>
+            <h2 class="section-title" data-i18n="faqSection.title">
+              Frequently asked catering questions
+            </h2>
+            <p class="section-subtitle" data-i18n="faqSection.subtitle">
+              Everything families and corporate teams in Panvel &amp; Navi Mumbai usually ask before booking.
+            </p>
+          </div>
+
+          <div id="faq-list" class="faq-list" data-aos="fade-up" data-aos-delay="60">
+            <!-- Hydrated in active language by assets/js/main.js -->
+          </div>
+        </div>
+      </section>
+
       <!-- 10. CONTACT & GOOGLE MAP SECTION -->
       <section id="contact" class="section section--warm">
         <div class="container">
           <div class="section-header" data-aos="fade-up">
-            <p class="section-kicker">Visit or Call Us</p>
-            <h2 class="section-title">Serving Nere–Panvel &amp; Navi Mumbai</h2>
+            <p class="section-kicker" data-i18n="contactSection.kicker">Visit or Call Us</p>
+            <h2 class="section-title" data-i18n="contactSection.title">
+              Serving Nere–Panvel &amp; Navi Mumbai
+            </h2>
           </div>
 
           <div class="contact-grid">
@@ -645,8 +837,10 @@
                 <li>
                   <span class="contact-icon" aria-hidden="true"><i data-lucide="map-pin"></i></span>
                   <div>
-                    <span class="contact-label">Kitchen &amp; Office Address</span>
-                    <p data-config-text="contact.address">
+                    <span class="contact-label" data-i18n="contactSection.labelAddress">
+                      Kitchen &amp; Office Address
+                    </span>
+                    <p data-i18n="contactSection.address">
                       Nere, Panvel, Navi Mumbai, Maharashtra 410206
                     </p>
                   </div>
@@ -654,14 +848,16 @@
                 <li>
                   <span class="contact-icon" aria-hidden="true"><i data-lucide="clock"></i></span>
                   <div>
-                    <span class="contact-label">Working Hours</span>
-                    <p data-config-text="contact.hours">Mon–Sun, 8:00 AM – 9:00 PM</p>
+                    <span class="contact-label" data-i18n="contactSection.labelHours">Working Hours</span>
+                    <p data-i18n="contactSection.hours">Mon–Sun, 8:00 AM – 9:00 PM</p>
                   </div>
                 </li>
                 <li>
                   <span class="contact-icon" aria-hidden="true"><i data-lucide="phone"></i></span>
                   <div>
-                    <span class="contact-label">Phone &amp; WhatsApp</span>
+                    <span class="contact-label" data-i18n="contactSection.labelPhone">
+                      Phone &amp; WhatsApp
+                    </span>
                     <p>
                       <a
                         href="tel:+919000000000"
@@ -676,7 +872,7 @@
                 <li>
                   <span class="contact-icon" aria-hidden="true"><i data-lucide="mail"></i></span>
                   <div>
-                    <span class="contact-label">Email</span>
+                    <span class="contact-label" data-i18n="contactSection.labelEmail">Email</span>
                     <p>
                       <a
                         href="mailto:hello@satvikfoods.example"
@@ -699,10 +895,10 @@
                   rel="noopener noreferrer"
                 >
                   <i data-lucide="message-circle" aria-hidden="true"></i>
-                  <span>WhatsApp Us</span>
+                  <span data-i18n="cta.whatsappUs">WhatsApp Us</span>
                 </a>
                 <a href="links.html" class="btn btn--outline-green">
-                  <span>All Quick Links</span>
+                  <span data-i18n="contactSection.allLinks">All Quick Links</span>
                   <i data-lucide="external-link" aria-hidden="true"></i>
                 </a>
               </div>
@@ -732,7 +928,7 @@
           <div class="footer-brand">
             <a href="#top" class="brand-logo brand-logo--light">
               <span class="brand-wordmark">
-                <span data-config-text="brand.shortName">Satvik</span>
+                <span data-i18n="brand.shortName">Satvik</span>
                 <svg class="brand-leaf" viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">
                   <path d="M24 4C13 4 5.5 10.5 5 22c7.5-.5 17-5 19-18Z" fill="#FFF8EE" />
                   <path
@@ -744,33 +940,34 @@
                   />
                 </svg>
               </span>
-              <span class="brand-subtitle" data-config-text="brand.subtitle"
+              <span class="brand-subtitle" data-i18n="brand.subtitle"
                 >Foods &amp; Catering Services</span
               >
             </a>
-            <p class="footer-tagline" data-config-text="brand.tagline">
+            <p class="footer-tagline" data-i18n="brand.tagline">
               Pure Veg. Home-Style. Served with Care.
             </p>
             <p class="footer-fssai">
-              FSSAI Lic. No.: <span data-config-text="contact.fssai">00000000000000 (sample)</span>
+              <span data-i18n="footer.fssaiLabel">FSSAI Lic. No.:</span>
+              <span data-config-text="contact.fssai">00000000000000 (sample)</span>
             </p>
           </div>
 
           <nav class="footer-nav" aria-label="Footer quick links">
-            <h3>Quick Links</h3>
+            <h3 data-i18n="footer.quickLinks">Quick Links</h3>
             <ul>
-              <li><a href="#about">About Us</a></li>
-              <li><a href="#services">Services</a></li>
-              <li><a href="#menu">Menu &amp; Packages</a></li>
-              <li><a href="#gallery">Gallery</a></li>
-              <li><a href="#enquiry">Get a Quote</a></li>
-              <li><a href="links.html">Social &amp; Bio Links</a></li>
+              <li><a href="#about" data-i18n="mobileNav.about">About Us</a></li>
+              <li><a href="#services" data-i18n="nav.services">Services</a></li>
+              <li><a href="#menu" data-i18n="mobileNav.menu">Menu &amp; Packages</a></li>
+              <li><a href="#gallery" data-i18n="nav.gallery">Gallery</a></li>
+              <li><a href="#enquiry" data-i18n="nav.quote">Get a Quote</a></li>
+              <li><a href="links.html" data-i18n="footer.bioLinks">Social &amp; Bio Links</a></li>
             </ul>
           </nav>
 
           <div class="footer-social">
-            <h3>Connect With Us</h3>
-            <p class="footer-address" data-config-text="contact.address">
+            <h3 data-i18n="footer.connect">Connect With Us</h3>
+            <p class="footer-address" data-i18n="contactSection.address">
               Nere, Panvel, Navi Mumbai, Maharashtra 410206
             </p>
             <div class="social-row">
@@ -809,8 +1006,8 @@
         </div>
 
         <div class="footer-bottom">
-          <p data-config-copyright>&copy; 2026 Satvik Foods and Catering Services</p>
-          <p class="footer-demo-note" data-config-text="brand.demoNote">
+          <p data-i18n="footer.copyright">&copy; 2026 Satvik Foods and Catering Services</p>
+          <p class="footer-demo-note" data-i18n="brand.demoNote">
             Demo website – sample content
           </p>
         </div>

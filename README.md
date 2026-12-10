@@ -25,22 +25,24 @@ No frameworks, no Node server, and no build step are required — it runs direct
 
 ---
 
-## 1. How to Change the Sample Business Data
+## 1. How to Change the Sample Business Data & Languages
 
-All business details live in **one object (`SITE_CONFIG`)** at the very top of `assets/js/main.js`.
+The site supports **3 languages — English (`en`), Hindi (`hi`), and Marathi (`mr`)** across both `index.html` and `links.html`. Visitors can switch languages from the header or link-in-bio page, their preference is saved in `localStorage`, and you can also share direct language links for Instagram/Facebook ads (e.g. `?lang=mr` or `?lang=hi`).
+
+All business details and translations live in **one object (`SITE_CONFIG`)** at the very top of `assets/js/main.js`.
 
 Open `assets/js/main.js` and edit:
 
-- **Brand & Tagline:** `SITE_CONFIG.brand` (`name`, `shortName`, `subtitle`, `tagline`, `heroSubtext`, `demoNote`)
+- **Default Language:** `SITE_CONFIG.defaultLanguage` (`'en'`, `'hi'`, or `'mr'`)
 - **Phone & WhatsApp:** `SITE_CONFIG.contact`
   - `phoneDisplay`: e.g. `"+91 98200 12345"`
   - `phoneRaw`: e.g. `"+919820012345"`
   - `whatsappNumber`: digits only with country code (`"919820012345"`)
-- **Email, Address, Hours & FSSAI:** `email`, `address`, `hours`, `fssai`, `mapsLink`, `mapsEmbedUrl`
+- **Email, FSSAI & Maps:** `email`, `fssai`, `mapsLink`, `mapsEmbedUrl`
 - **Social Links:** `SITE_CONFIG.social` (`instagramUrl`, `facebookUrl`)
-- **Services, Menu Packages & Reviews:** edit `SITE_CONFIG.services`, `SITE_CONFIG.packages`, and `SITE_CONFIG.testimonials`
+- **Text, Services, Menu Packages & Reviews (EN / HI / MR):** edit `SITE_CONFIG.translations.en`, `SITE_CONFIG.translations.hi`, and `SITE_CONFIG.translations.mr`
 
-Changes in `SITE_CONFIG` automatically update both `index.html` and `links.html`, all WhatsApp links, and the `FoodEstablishment` JSON-LD structured data.
+Changes in `SITE_CONFIG` automatically update both `index.html` and `links.html`, all localized WhatsApp enquiry messages, and the `FoodEstablishment` JSON-LD structured data.
 
 > **Tip:** Once you replace the sample data, also update the static fallback `<meta>` tags, JSON-LD block, `robots.txt`, and `sitemap.xml` with your real live domain URL (replacing `satvikfoods.example`).
 
