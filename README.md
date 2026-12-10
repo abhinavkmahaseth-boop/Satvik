@@ -10,6 +10,7 @@ No frameworks, no Node server, and no build step are required — it runs direct
 
 ```text
 /
+├── .nojekyll               # Serves static assets cleanly on GitHub Pages
 ├── index.html              # Main single-page catering website
 ├── links.html              # Instagram / Facebook "link in bio" page
 ├── robots.txt              # Search engine crawling rules
@@ -20,7 +21,7 @@ No frameworks, no Node server, and no build step are required — it runs direct
     │   └── style.css       # Brand colours, responsive layout & animations
     ├── js/
     │   └── main.js         # Single SITE_CONFIG object + all interactive behaviour
-    └── images/             # Pure-veg food & catering photographs
+    └── images/             # Optimised WebP food photos + 1200x630 og-image.jpg
 ```
 
 ---
@@ -44,7 +45,7 @@ Open `assets/js/main.js` and edit:
 
 Changes in `SITE_CONFIG` automatically update both `index.html` and `links.html`, all localized WhatsApp enquiry messages, and the `FoodEstablishment` JSON-LD structured data.
 
-> **Tip:** Once you replace the sample data, also update the static fallback `<meta>` tags, JSON-LD block, `robots.txt`, and `sitemap.xml` with your real live domain URL (replacing `satvikfoods.example`).
+> **Tip:** If you move to a custom domain later, update the `<link rel="canonical">`, `og:url`, `og:image`, `twitter:image`, JSON-LD block, `robots.txt`, and `sitemap.xml` URLs accordingly.
 
 ---
 
@@ -69,9 +70,9 @@ If you change `--color-green`, `--color-sand`, or `--color-cream`, also update t
 
 ## 3. How to Swap Images
 
-1. **Replace local files (recommended):** Save your real photos into `assets/images/` using the same filenames (e.g. `hero-catering.jpg`, `about-thali.jpg`, `gallery-01-buffet.jpg` … `gallery-09-royal-biryani.jpg`), or add new files and update their paths in `SITE_CONFIG.images` inside `assets/js/main.js`.
+1. **Replace local files (recommended):** Save your real photos into `assets/images/` using the same filenames (e.g. `hero-catering.webp`, `about-thali.webp`, `gallery-01-buffet.webp` … `gallery-09-royal-biryani.webp`, and `og-image.jpg` for social previews), or add new files and update their paths in `SITE_CONFIG.images` inside `assets/js/main.js`.
 2. **Or use external URLs:** Replace any `src` in `SITE_CONFIG.images` with an external HTTPS image URL.
-3. Update `og:image` and `twitter:image` in `index.html` and `links.html` to point to your live hero image URL once hosted.
+3. Update `og:image` and `twitter:image` in `index.html` and `links.html` if you replace `assets/images/og-image.jpg`.
 
 ---
 

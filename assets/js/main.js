@@ -47,18 +47,18 @@ const SITE_CONFIG = {
    * or an external image URL. Keep width & height accurate to prevent layout shift.
    */
   images: {
-    hero: { src: 'assets/images/hero-catering.jpg', width: 1600, height: 900 },
-    about: { src: 'assets/images/about-thali.jpg', width: 1200, height: 900 },
+    hero: { src: 'assets/images/hero-catering.webp', width: 1600, height: 900 },
+    about: { src: 'assets/images/about-thali.webp', width: 1200, height: 900 },
     gallery: [
-      { src: 'assets/images/gallery-01-buffet.jpg', width: 960, height: 720 },
-      { src: 'assets/images/gallery-02-paneer-biryani.jpg', width: 960, height: 720 },
-      { src: 'assets/images/gallery-03-sattvik-leaf.jpg', width: 960, height: 720 },
-      { src: 'assets/images/gallery-04-mithai.jpg', width: 960, height: 720 },
-      { src: 'assets/images/gallery-05-homestyle-thali.jpg', width: 960, height: 720 },
-      { src: 'assets/images/gallery-06-royal-thali.jpg', width: 960, height: 720 },
-      { src: 'assets/images/gallery-07-gulab-banquet.jpg', width: 960, height: 720 },
-      { src: 'assets/images/gallery-08-banana-feast.jpg', width: 960, height: 720 },
-      { src: 'assets/images/gallery-09-royal-biryani.jpg', width: 960, height: 720 },
+      { src: 'assets/images/gallery-01-buffet.webp', width: 960, height: 720 },
+      { src: 'assets/images/gallery-02-paneer-biryani.webp', width: 960, height: 720 },
+      { src: 'assets/images/gallery-03-sattvik-leaf.webp', width: 960, height: 720 },
+      { src: 'assets/images/gallery-04-mithai.webp', width: 960, height: 720 },
+      { src: 'assets/images/gallery-05-homestyle-thali.webp', width: 960, height: 720 },
+      { src: 'assets/images/gallery-06-royal-thali.webp', width: 960, height: 720 },
+      { src: 'assets/images/gallery-07-gulab-banquet.webp', width: 960, height: 720 },
+      { src: 'assets/images/gallery-08-banana-feast.webp', width: 960, height: 720 },
+      { src: 'assets/images/gallery-09-royal-biryani.webp', width: 960, height: 720 },
     ],
   },
 
@@ -392,7 +392,7 @@ const SITE_CONFIG = {
           phone: 'Please enter a valid 10-digit mobile number.',
           eventType: 'Please choose an event type.',
           date: 'Please select your preferred event date.',
-          guests: 'Please enter an estimated guest count between 20 and 5,000.',
+          guests: 'Please enter an estimated guest count between 50 and 5,000.',
         },
         feedbackTitle: 'Your enquiry message is ready for WhatsApp.',
         feedbackBody:
@@ -887,7 +887,7 @@ const SITE_CONFIG = {
           phone: 'कृपया एक सही 10-अंकीय मोबाइल नंबर दर्ज करें।',
           eventType: 'कृपया कार्यक्रम का प्रकार चुनें।',
           date: 'कृपया कार्यक्रम की तारीख चुनें।',
-          guests: 'कृपया 20 से 5,000 के बीच अनुमानित मेहमान संख्या दर्ज करें।',
+          guests: 'कृपया 50 से 5,000 के बीच अनुमानित मेहमान संख्या दर्ज करें।',
         },
         feedbackTitle: 'आपका पूछताछ संदेश व्हाट्सएप के लिए तैयार है।',
         feedbackBody:
@@ -1382,7 +1382,7 @@ const SITE_CONFIG = {
           phone: 'कृपया वैध १०-अंकी मोबाईल नंबर टाका.',
           eventType: 'कृपया कार्यक्रमाचा प्रकार निवडा.',
           date: 'कृपया कार्यक्रमाची तारीख निवडा.',
-          guests: 'कृपया २० ते ५,००० दरम्यान अंदाजे पाहुण्यांची संख्या टाका.',
+          guests: 'कृपया ५० ते ५,००० दरम्यान अंदाजे पाहुण्यांची संख्या टाका.',
         },
         feedbackTitle: 'तुमचा चौकशी संदेश व्हॉट्सॲपसाठी तयार आहे.',
         feedbackBody:
@@ -1780,7 +1780,7 @@ const SITE_CONFIG = {
     const baseUrl =
       window.location.origin && window.location.origin !== 'null'
         ? `${window.location.origin}${window.location.pathname.replace(/\/[^/]*$/, '/')}`
-        : 'https://satvikfoods.example/';
+        : 'https://abhinavkmahaseth-boop.github.io/Satvik/';
 
     const schema = {
       '@context': 'https://schema.org',
@@ -2581,7 +2581,7 @@ const SITE_CONFIG = {
 
       if (key === 'guests') {
         const count = Number(val);
-        if (!val || Number.isNaN(count) || count < 20 || count > 5000) {
+        if (!val || Number.isNaN(count) || count < 50 || count > 5000) {
           setFieldError(input, errMsgs.guests);
           return false;
         }

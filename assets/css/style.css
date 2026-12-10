@@ -95,6 +95,17 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+  box-sizing: border-box;
+}
+
+input,
+select,
+textarea,
+input[type='range'] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 h1,
@@ -162,14 +173,16 @@ ul {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  max-width: 100%;
   min-height: 46px;
-  padding: 11px 22px;
+  padding: 11px 20px;
   border: 1.5px solid transparent;
   border-radius: var(--radius-sm);
   font-size: 0.96rem;
   font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
   cursor: pointer;
   transition:
     background-color 0.18s var(--ease-smooth),
@@ -325,6 +338,25 @@ ul {
   text-overflow: ellipsis;
 }
 
+@media (max-width: 399px) {
+  .site-header .brand-subtitle {
+    display: none;
+  }
+
+  .site-header .header-inner {
+    gap: 6px;
+  }
+
+  .site-header .header-actions {
+    gap: 6px;
+  }
+
+  .site-header .lang-btn {
+    padding: 0 6px;
+    font-size: 0.75rem;
+  }
+}
+
 @media (min-width: 420px) {
   .brand-subtitle {
     font-size: 0.7rem;
@@ -440,6 +472,7 @@ ul {
   min-height: 42px;
   padding: 9px 16px;
   font-size: 0.9rem;
+  white-space: nowrap;
 }
 
 .menu-toggle {
@@ -865,14 +898,15 @@ html[lang='mr'] h3 {
 
 .about-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 32px;
   align-items: stretch;
+  min-width: 0;
 }
 
 @media (min-width: 900px) {
   .about-grid {
-    grid-template-columns: 1.05fr 0.95fr;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     gap: 52px;
   }
 }
@@ -927,8 +961,9 @@ html[lang='mr'] h3 {
 
 .why-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
+  min-width: 0;
 }
 
 @media (min-width: 640px) {
@@ -999,8 +1034,9 @@ html[lang='mr'] h3 {
 
 .services-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
+  min-width: 0;
 }
 
 @media (min-width: 640px) {
@@ -1073,9 +1109,10 @@ html[lang='mr'] h3 {
 
 .packages-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   align-items: stretch;
+  min-width: 0;
 }
 
 @media (min-width: 960px) {
@@ -1346,16 +1383,21 @@ html[lang='mr'] h3 {
 
 .enquiry-layout {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 32px;
   align-items: start;
+  min-width: 0;
 }
 
 @media (min-width: 900px) {
   .enquiry-layout {
-    grid-template-columns: 0.9fr 1.1fr;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     gap: 48px;
   }
+}
+
+.enquiry-intro {
+  min-width: 0;
 }
 
 .enquiry-intro p {
@@ -1393,8 +1435,16 @@ html[lang='mr'] h3 {
 .enquiry-card {
   background-color: var(--color-surface);
   border-radius: var(--radius-lg);
-  padding: 26px 20px;
+  padding: 24px 18px;
   box-shadow: var(--shadow-soft);
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 399px) {
+  .enquiry-card {
+    padding: 20px 14px;
+  }
 }
 
 @media (min-width: 640px) {
@@ -1405,9 +1455,10 @@ html[lang='mr'] h3 {
 
 .form-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
   margin-bottom: 22px;
+  min-width: 0;
 }
 
 @media (min-width: 640px) {
@@ -1424,6 +1475,7 @@ html[lang='mr'] h3 {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .form-group label {
@@ -1440,7 +1492,11 @@ html[lang='mr'] h3 {
 .form-group input,
 .form-group select,
 .form-group textarea {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   min-height: 46px;
   padding: 11px 14px;
   font-size: 16px;
@@ -1506,14 +1562,15 @@ html[lang='mr'] h3 {
 
 .contact-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   align-items: stretch;
+  min-width: 0;
 }
 
 @media (min-width: 900px) {
   .contact-grid {
-    grid-template-columns: 0.95fr 1.05fr;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
     gap: 32px;
   }
 }
@@ -1526,6 +1583,7 @@ html[lang='mr'] h3 {
   border-radius: var(--radius-lg);
   padding: 28px 24px;
   box-shadow: var(--shadow-soft);
+  min-width: 0;
 }
 
 .contact-list {
@@ -1538,6 +1596,12 @@ html[lang='mr'] h3 {
   display: flex;
   align-items: flex-start;
   gap: 14px;
+  min-width: 0;
+}
+
+.contact-list li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .contact-icon {
@@ -1627,10 +1691,11 @@ html[lang='mr'] h3 {
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 32px;
   padding-bottom: 36px;
   border-bottom: 1px solid rgba(255, 248, 238, 0.16);
+  min-width: 0;
 }
 
 @media (min-width: 768px) {
@@ -1811,7 +1876,7 @@ html[lang='mr'] h3 {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 28px 16px 96px;
+  padding: 28px 16px 40px;
 }
 
 .bio-card {
@@ -2027,14 +2092,16 @@ html[lang='mr'] h3 {
 
 .cuisine-tab {
   min-height: 44px;
-  padding: 10px 16px;
+  padding: 10px 14px;
   border: 1.5px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background-color: var(--color-surface);
   color: var(--color-charcoal);
   font-size: 0.9rem;
   font-weight: 500;
-  white-space: nowrap;
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
   cursor: pointer;
   transition:
     background-color 0.16s ease,
@@ -2164,11 +2231,21 @@ html[lang='mr'] h3 {
 
 .estimator-card {
   margin-top: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: 26px 20px;
+  padding: 24px 18px;
   box-shadow: var(--shadow-soft);
+}
+
+@media (max-width: 399px) {
+  .estimator-card {
+    padding: 20px 14px;
+  }
 }
 
 @media (min-width: 768px) {
@@ -2183,6 +2260,7 @@ html[lang='mr'] h3 {
   gap: 8px;
   padding-bottom: 22px;
   border-bottom: 1px solid var(--color-border);
+  min-width: 0;
 }
 
 .estimator-title {
@@ -2199,28 +2277,31 @@ html[lang='mr'] h3 {
 .estimator-body {
   margin-top: 26px;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 28px;
   align-items: start;
+  min-width: 0;
 }
 
 @media (min-width: 960px) {
   .estimator-body {
-    grid-template-columns: 1.25fr 0.85fr;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
     gap: 36px;
   }
 }
 
 .estimator-controls {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
+  min-width: 0;
 }
 
 .estimator-block {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
+  min-width: 0;
 }
 
 .estimator-label {
@@ -2232,7 +2313,8 @@ html[lang='mr'] h3 {
 .estimator-pkg-group {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
+  min-width: 0;
 }
 
 .est-pkg-btn {
@@ -2241,12 +2323,15 @@ html[lang='mr'] h3 {
   align-items: center;
   justify-content: center;
   gap: 3px;
-  min-height: 62px;
-  padding: 10px 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 60px;
+  padding: 10px 6px;
   border: 1.5px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background-color: var(--color-cream);
   color: var(--color-charcoal);
+  text-align: center;
   cursor: pointer;
   transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
 }
@@ -2262,21 +2347,44 @@ html[lang='mr'] h3 {
 }
 
 .est-pkg-name {
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 600;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 
 .est-pkg-price {
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   opacity: 0.88;
+}
+
+@media (max-width: 399px) {
+  .estimator-pkg-group {
+    gap: 6px;
+  }
+
+  .est-pkg-btn {
+    min-height: 54px;
+    padding: 8px 4px;
+  }
+
+  .est-pkg-name {
+    font-size: 0.78rem;
+  }
+
+  .est-pkg-price {
+    font-size: 0.74rem;
+  }
 }
 
 .estimator-guests-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .estimator-guests-input-wrap {
@@ -2285,12 +2393,16 @@ html[lang='mr'] h3 {
   gap: 8px;
   font-size: 0.92rem;
   color: var(--color-muted);
+  max-width: 100%;
+  min-width: 0;
 }
 
 .estimator-guests-input-wrap input {
-  width: 96px;
+  width: 90px;
+  max-width: 100%;
+  min-width: 0;
   min-height: 44px;
-  padding: 8px 12px;
+  padding: 8px 10px;
   font-size: 16px;
   font-weight: 600;
   text-align: center;
@@ -2307,7 +2419,11 @@ html[lang='mr'] h3 {
 }
 
 .estimator-range {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
   height: 36px;
   accent-color: var(--color-saffron);
   cursor: pointer;
@@ -2319,12 +2435,14 @@ html[lang='mr'] h3 {
   font-size: 0.8rem;
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
+  min-width: 0;
 }
 
 .estimator-addons-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
+  min-width: 0;
 }
 
 @media (min-width: 600px) {
@@ -2337,6 +2455,7 @@ html[lang='mr'] h3 {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   min-height: 48px;
   padding: 10px 12px;
   border: 1.5px solid var(--color-border-strong);
@@ -2361,12 +2480,14 @@ html[lang='mr'] h3 {
 
 .est-addon-text {
   flex-grow: 1;
+  min-width: 0;
   font-size: 0.88rem;
   line-height: 1.35;
   color: var(--color-charcoal);
 }
 
 .est-addon-price {
+  flex-shrink: 0;
   font-size: 0.84rem;
   font-weight: 600;
   color: var(--color-green);
@@ -2377,24 +2498,27 @@ html[lang='mr'] h3 {
   background-color: var(--color-cream);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  padding: 24px 20px;
+  padding: 22px 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
 .estimator-summary-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   font-size: 0.92rem;
   color: var(--color-muted);
+  min-width: 0;
 }
 
 .estimator-summary-row strong {
   color: var(--color-charcoal);
   font-weight: 600;
+  text-align: right;
 }
 
 .estimator-total-box {
@@ -2405,7 +2529,9 @@ html[lang='mr'] h3 {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
 }
 
 .estimator-total-box span {
@@ -2416,7 +2542,7 @@ html[lang='mr'] h3 {
 
 .estimator-total-value {
   font-family: var(--font-heading);
-  font-size: 1.95rem;
+  font-size: clamp(1.55rem, 6vw, 1.95rem);
   font-weight: 700;
   color: var(--color-charcoal);
 }
