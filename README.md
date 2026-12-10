@@ -1,11 +1,97 @@
-<div align="center">
+# Satvik Foods and Catering Services — Demo Website
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+A mobile-first, plain static HTML + CSS + vanilla JavaScript marketing website for **Satvik Foods and Catering Services**, a pure-vegetarian catering business in Nere–Panvel, Navi Mumbai.
 
-  <h1>Built with AI Studio</h2>
+No frameworks, no Node server, and no build step are required — it runs directly from the repository root on **GitHub Pages**.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+---
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Project Files
 
-</div>
+```text
+/
+├── index.html              # Main single-page catering website
+├── links.html              # Instagram / Facebook "link in bio" page
+├── robots.txt              # Search engine crawling rules
+├── sitemap.xml             # XML sitemap for Google Search Console
+├── README.md               # This customisation & deployment guide
+└── assets/
+    ├── css/
+    │   └── style.css       # Brand colours, responsive layout & animations
+    ├── js/
+    │   └── main.js         # Single SITE_CONFIG object + all interactive behaviour
+    └── images/             # Pure-veg food & catering photographs
+```
+
+---
+
+## 1. How to Change the Sample Business Data
+
+All business details live in **one object (`SITE_CONFIG`)** at the very top of `assets/js/main.js`.
+
+Open `assets/js/main.js` and edit:
+
+- **Brand & Tagline:** `SITE_CONFIG.brand` (`name`, `shortName`, `subtitle`, `tagline`, `heroSubtext`, `demoNote`)
+- **Phone & WhatsApp:** `SITE_CONFIG.contact`
+  - `phoneDisplay`: e.g. `"+91 98200 12345"`
+  - `phoneRaw`: e.g. `"+919820012345"`
+  - `whatsappNumber`: digits only with country code (`"919820012345"`)
+- **Email, Address, Hours & FSSAI:** `email`, `address`, `hours`, `fssai`, `mapsLink`, `mapsEmbedUrl`
+- **Social Links:** `SITE_CONFIG.social` (`instagramUrl`, `facebookUrl`)
+- **Services, Menu Packages & Reviews:** edit `SITE_CONFIG.services`, `SITE_CONFIG.packages`, and `SITE_CONFIG.testimonials`
+
+Changes in `SITE_CONFIG` automatically update both `index.html` and `links.html`, all WhatsApp links, and the `FoodEstablishment` JSON-LD structured data.
+
+> **Tip:** Once you replace the sample data, also update the static fallback `<meta>` tags, JSON-LD block, `robots.txt`, and `sitemap.xml` with your real live domain URL (replacing `satvikfoods.example`).
+
+---
+
+## 2. How to Change Brand Colours & Fonts
+
+Open `assets/css/style.css` and edit the `:root` variables at the top of the file:
+
+```css
+:root {
+  --color-saffron: #E8871E;     /* Primary accent */
+  --color-saffron-dark: #CC7212;
+  --color-green: #2E5E3A;       /* Secondary brand colour */
+  --color-green-dark: #22482C;
+  --color-cream: #FFF8EE;       /* Page background */
+  --color-charcoal: #2B2B2B;    /* Main body text */
+}
+```
+
+If you change `--color-green`, `--color-sand`, or `--color-cream`, also update the three curved `<svg>` wave `fill="..."` hex codes in `index.html` so section transitions stay seamless.
+
+---
+
+## 3. How to Swap Images
+
+1. **Replace local files (recommended):** Save your real photos into `assets/images/` using the same filenames (e.g. `hero-catering.jpg`, `about-thali.jpg`, `gallery-01-buffet.jpg` … `gallery-09-royal-biryani.jpg`), or add new files and update their paths in `SITE_CONFIG.images` inside `assets/js/main.js`.
+2. **Or use external URLs:** Replace any `src` in `SITE_CONFIG.images` with an external HTTPS image URL.
+3. Update `og:image` and `twitter:image` in `index.html` and `links.html` to point to your live hero image URL once hosted.
+
+---
+
+## 4. How to Enable Analytics (Optional)
+
+Both `index.html` and `links.html` contain commented-out placeholders inside `<head>` for:
+
+- **Google Analytics 4 (GA4)**
+- **Meta Pixel** (for Instagram/Facebook ads)
+- **Microsoft Clarity**
+
+Uncomment the blocks you want to use and replace the placeholder IDs (`G-XXXXXXXXXX`, `YOUR_META_PIXEL_ID`, `YOUR_CLARITY_PROJECT_ID`) with your real IDs.
+
+---
+
+## 5. How to Publish on GitHub Pages
+
+1. Create a new public repository on GitHub (for example, `satvik-catering`).
+2. Upload all files from the repository root (`index.html`, `links.html`, `robots.txt`, `sitemap.xml`, `README.md`, and the `assets/` folder).
+3. Go to your repository on GitHub and click **Settings** → **Pages** (in the left sidebar).
+4. Under **Build and deployment**:
+   - **Source:** `Deploy from a branch`
+   - **Branch:** select `main` and folder `/ (root)`, then click **Save**.
+5. Wait 1–2 minutes and open the live URL shown at the top of the Pages settings (`https://<your-username>.github.io/<repo-name>/`).
+6. Use `https://<your-username>.github.io/<repo-name>/links.html` directly in your Instagram and Facebook bio.
