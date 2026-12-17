@@ -19,16 +19,16 @@ const SITE_CONFIG = {
   },
 
   contact: {
-    phoneDisplay: '+91 90000 00000',
+    phoneDisplay: 'Not available in demo',
     phoneRaw: '+919000000000',
     whatsappNumber: '919000000000', // Country code + 10-digit number, no '+' or spaces
-    email: 'hello@satvikfoods.example',
+    email: 'Not available in demo',
     streetAddress: 'Nere, Panvel',
     city: 'Navi Mumbai',
     region: 'Maharashtra',
     postalCode: '410206',
     country: 'IN',
-    fssai: '00000000000000 (sample)',
+    fssai: 'Not available in demo',
     mapsLink:
       'https://www.google.com/maps/search/?api=1&query=Nere,+Panvel,+Navi+Mumbai,+Maharashtra+410206',
     mapsEmbedUrl:
@@ -1592,11 +1592,8 @@ const SITE_CONFIG = {
     return path.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : null), obj);
   }
 
-  function buildWhatsAppUrl(message) {
-    const cleanNum = String(SITE_CONFIG.contact.whatsappNumber).replace(/[^\d]/g, '');
-    const t = getTranslation(currentLang);
-    const encoded = encodeURIComponent(message || t.whatsappGreeting);
-    return `https://wa.me/${cleanNum}?text=${encoded}`;
+  function buildWhatsAppUrl() {
+    return '#demo-notice';
   }
 
   function escapeHtml(str) {
@@ -1668,14 +1665,7 @@ const SITE_CONFIG = {
       }
     });
 
-    const hrefBindings = {
-      whatsapp: buildWhatsAppUrl(t.whatsappGreeting),
-      phone: `tel:${contact.phoneRaw}`,
-      email: `mailto:${contact.email}`,
-      instagram: social.instagramUrl,
-      facebook: social.facebookUrl,
-      maps: contact.mapsLink,
-    };
+    const hrefBindings = { whatsapp: '#demo-notice', phone: '#demo-notice', email: '#demo-notice', instagram: '#demo-notice', facebook: '#demo-notice', maps: '#demo-notice' };
 
     document.querySelectorAll('[data-config-href]').forEach((el) => {
       const key = el.getAttribute('data-config-href');
@@ -1864,7 +1854,7 @@ const SITE_CONFIG = {
           <a
             href="${escapeHtml(waUrl)}"
             class="service-link"
-            target="_blank"
+            
             rel="noopener noreferrer"
             aria-label="${escapeHtml(t.cta.enquire)} — ${escapeHtml(service.title)}"
           >
@@ -1924,7 +1914,7 @@ const SITE_CONFIG = {
             <a
               href="${escapeHtml(waUrl)}"
               class="btn ${meta.popular ? 'btn--primary' : 'btn--outline-green'} btn--full"
-              target="_blank"
+              
               rel="noopener noreferrer"
             >
               <span>${escapeHtml(t.cta.enquireFor)} ${escapeHtml(pkg.name)}</span>
@@ -2090,7 +2080,7 @@ const SITE_CONFIG = {
           ${dishesHtml}
         </ul>
         <div class="spotlight-actions">
-          <a href="${escapeHtml(waUrl)}" class="btn btn--primary" target="_blank" rel="noopener noreferrer">
+          <a href="${escapeHtml(waUrl)}" class="btn btn--primary"  rel="noopener noreferrer">
             <i data-lucide="message-circle" aria-hidden="true"></i>
             <span>${escapeHtml(ct.enquireMenu)}</span>
           </a>
@@ -2104,7 +2094,7 @@ const SITE_CONFIG = {
     const shareBtn = document.getElementById('share-menu-whatsapp');
     const printBtn = document.getElementById('print-menu-btn');
 
-    if (shareBtn) {
+    if (false && shareBtn) {
       shareBtn.addEventListener('click', () => {
         const t = getTranslation(currentLang);
         const pkgs = t.menuSection.packages
@@ -2256,7 +2246,8 @@ const SITE_CONFIG = {
       `*${est.waTotal}:* ${formatInr(total)}`,
     ];
 
-    ctaEl.setAttribute('href', buildWhatsAppUrl(waLines.join('\n')));
+    ctaEl.setAttribute('href', '#demo-notice');
+    ctaEl.removeAttribute('target');
   }
 
   function initEstimatorInputs() {
@@ -2661,7 +2652,7 @@ const SITE_CONFIG = {
           <div class="feedback-content">
             <strong>${escapeHtml(eq.feedbackTitle)}</strong>
             <p>${escapeHtml(eq.feedbackBody)}</p>
-            <a href="${escapeHtml(waUrl)}" class="btn btn--green btn--sm" target="_blank" rel="noopener noreferrer">
+            <a href="${escapeHtml(waUrl)}" class="btn btn--green btn--sm"  rel="noopener noreferrer">
               ${escapeHtml(eq.feedbackBtn)}
             </a>
           </div>
@@ -2792,8 +2783,8 @@ const SITE_CONFIG = {
     initEstimatorInputs();
     initNavigation();
     initTrustCountUp();
-    initEnquiryForm();
-    initFloatingWhatsAppSafety();
+
+
   }
 
   if (document.readyState === 'loading') {
