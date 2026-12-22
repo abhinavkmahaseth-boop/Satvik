@@ -1,4 +1,6 @@
+# Google reads robots.txt only at the root of a domain.
+# On github.io/Satvik/ this file is ignored; it takes effect on the client's own domain.
 User-agent: *
-Allow: /
+Disallow: /
 
 Sitemap: https://abhinavkmahaseth-boop.github.io/Satvik/sitemap.xml

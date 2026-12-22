@@ -85,14 +85,36 @@ Replace files in `assets/images/` (keep the names) or point `SITE_CONFIG.images`
 
 Not included in this build. If the owner decides to use analytics later, add the provider's snippet to both pages and mention it in a privacy note.
 
-## 5. Going live
+## 5. Search (SEO) and the build step
 
-1. Enter the real `contact` (phone, WhatsApp number as `91XXXXXXXXXX`, email, FSSAI number) and `social` links.
-2. Set `SITE_CONFIG.demo.enabled = false`. The WhatsApp button in the message preview, the contact details, the links-page buttons and the business structured data then switch on automatically. This happens only if the WhatsApp number is a valid Indian mobile number and not the sample one.
-3. Replace the sample reviews with real ones (with permission) and set `verified.reviews = true`. Until then, reviews stay hidden on the live site.
-4. Check the FAQ answers and package menus against the actual business, then set `verified.faq = true`.
-5. Remove `<meta name="robots" content="noindex, nofollow" />` from `index.html` and `links.html`.
+Generated pages — edit their sources, then run the build:
 
-## 6. Publishing on GitHub Pages
+| URL | Source |
+| --- | --- |
+| `/` (English), `/hi/`, `/mr/` | `index.html` + translations in `main.js` (prerendered, so the text is in the HTML) |
+| `/wedding-catering-panvel/`, `/pooja-jain-catering/`, `/office-meals-navi-mumbai/` | `tools/pages.py` → `SERVICES` |
+| `/privacy.html`, `/terms.html`, `/cancellation-refund.html` | `tools/pages.py` → `LEGAL` (**drafts** — items in [brackets] need the owner's answers; have a lawyer check them) |
+| `sitemap.xml`, `robots.txt` | written by the build |
+| `assets/images/og-image.jpg` | `tools/og_image.py` (share preview for WhatsApp/Instagram/Facebook) |
+
+```bash
+pip install playwright pillow && python -m playwright install chromium
+python3 tools/build.py            # demo: every page stays noindex
+python3 tools/build.py --db       # take menu, prices and photos from the database
+python3 tools/build.py --launch   # client domain only: indexable, robots allows all
+```
+
+Every page has its own title, description, canonical link and Open Graph tags; the three home pages link to each other with `hreflang`. The language buttons open the other language's URL and carry the planner choices and typed enquiry details across. Old links such as `/?lang=mr` redirect to `/mr/`. `links.html` is always `noindex, follow` (a link-in-bio page). Structured data: `FoodEstablishment` (contact, address, price range and opening hours appear only once live), `Service` + `BreadcrumbList` on service pages, `FAQPage` once FAQ answers are confirmed. Review stars are deliberately not marked up — Google ignores self-published review markup for local businesses.
+
+## 6. Going live
+
+1. In the admin panel, fill in Settings (phone, WhatsApp, email, address, FSSAI, social links, policies), upload real photos and approve genuine reviews. The dashboard checklist shows what is missing; **Go live** switches demo mode off.
+2. Buy the domain in the client's name and point it at the hosting. Set `SITE_CONFIG.siteUrl` to the new address.
+3. Fill in the [bracketed] items in `tools/pages.py`, remove the `draft-note` paragraph in `build_static()` once the owner approves the policies.
+4. Run `python3 tools/build.py --db --launch` and publish.
+5. Google Search Console: verify the domain, submit `sitemap.xml`, request indexing of `/`, `/hi/`, `/mr/`.
+6. Google Business Profile: same name, address and phone as the website, website link to the home page.
+
+## 7. Publishing on GitHub Pages
 
 Settings → Pages → Source: *Deploy from a branch* → choose the branch and `/ (root)` → Save. The site appears at `https://abhinavkmahaseth-boop.github.io/Satvik/`, and the links page at `…/Satvik/links.html`.

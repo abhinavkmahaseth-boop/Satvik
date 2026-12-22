@@ -10,6 +10,9 @@
  */
 
 const SITE_CONFIG = {
+  /* Public address of the site, used for canonical links and structured data.
+     Change it (and re-run tools/build.py) when the client's own domain goes live. */
+  siteUrl: 'https://abhinavkmahaseth-boop.github.io/Satvik/',
   defaultLanguage: 'en',
   supportedLanguages: ['en', 'hi', 'mr'],
 
@@ -694,6 +697,14 @@ const SITE_CONFIG = {
         bioLinks: 'Social & Bio Links',
         connect: 'Connect With Us',
         copyright: '© 2026 Satvik Foods and Catering Services',
+        services: 'Our services',
+        wedding: 'Wedding catering in Panvel',
+        pooja: 'Pooja & Jain catering',
+        corporate: 'Office meals in Navi Mumbai',
+        legal: 'Policies',
+        privacy: 'Privacy policy',
+        terms: 'Terms of service',
+        refunds: 'Cancellation & refunds',
       },
       bio: {
         whatsapp: 'WhatsApp Us',
@@ -1071,7 +1082,7 @@ const SITE_CONFIG = {
           site: 'पूरी वेबसाइट देखें',
         },
       },
-      pageTitleIndex: 'सात्विक फ़ूड्स एंड कैटरिंग सर्विसेज़ | पनवेल में शुद्ध शाकाहारी कैटरिंग',
+      pageTitleIndex: 'पनवेल में शुद्ध शाकाहारी कैटरिंग | सात्विक फ़ूड्स एंड कैटरिंग',
       pageDescIndex:
         'नेरे–पनवेल, नवी मुंबई में शादी, पूजा, कॉर्पोरेट भोजन और पारिवारिक समारोहों के लिए शुद्ध शाकाहारी, घर जैसा स्वादिष्ट कैटरिंग। आज ही व्हाट्सएप पर कोटेशन प्राप्त करें।',
       pageTitleLinks: 'क्विक लिंक्स | सात्विक फ़ूड्स एंड कैटरिंग सर्विसेज़',
@@ -1412,6 +1423,14 @@ const SITE_CONFIG = {
         bioLinks: 'सोशल व बायो लिंक्स',
         connect: 'हमसे जुड़ें',
         copyright: '© 2026 सात्विक फ़ूड्स एंड कैटरिंग सर्विसेज़',
+        services: 'हमारी सेवाएँ',
+        wedding: 'पनवेल में शादी की कैटरिंग',
+        pooja: 'पूजा व जैन कैटरिंग',
+        corporate: 'नवी मुंबई में ऑफ़िस भोजन',
+        legal: 'नीतियाँ',
+        privacy: 'गोपनीयता नीति',
+        terms: 'सेवा की शर्तें',
+        refunds: 'रद्दीकरण व रिफ़ंड',
       },
       bio: {
         whatsapp: 'व्हाट्सएप करें',
@@ -1789,7 +1808,7 @@ const SITE_CONFIG = {
           site: 'संपूर्ण वेबसाइट पाहा',
         },
       },
-      pageTitleIndex: 'सात्विक फूड्स अँड केटरिंग सर्व्हिसेस | पनवेलमधील शुद्ध शाकाहारी केटरिंग',
+      pageTitleIndex: 'पनवेलमधील शुद्ध शाकाहारी केटरिंग | सात्विक फूड्स अँड केटरिंग',
       pageDescIndex:
         'नेरे–पनवेल, नवी मुंबई येथे लग्न, पूजा, कॉर्पोरेट जेवण व कौटुंबिक समारंभांसाठी शुद्ध शाकाहारी, घरगुती चवीचे केटरिंग. आजच व्हॉट्सॲपवर कोटेशन मिळवा.',
       pageTitleLinks: 'क्विक लिंक्स | सात्विक फूड्स अँड केटरिंग सर्व्हिसेस',
@@ -2130,6 +2149,14 @@ const SITE_CONFIG = {
         bioLinks: 'सोशल व बायो लिंक्स',
         connect: 'आमच्याशी जोडून घ्या',
         copyright: '© २०२६ सात्विक फूड्स अँड केटरिंग सर्व्हिसेस',
+        services: 'आमच्या सेवा',
+        wedding: 'पनवेलमध्ये लग्नाचे केटरिंग',
+        pooja: 'पूजा व जैन केटरिंग',
+        corporate: 'नवी मुंबईत ऑफिस जेवण',
+        legal: 'धोरणे',
+        privacy: 'गोपनीयता धोरण',
+        terms: 'सेवेच्या अटी',
+        refunds: 'रद्द करणे व परतावा',
       },
       bio: {
         whatsapp: 'व्हॉट्सॲप करा',
@@ -2290,7 +2317,12 @@ const SITE_CONFIG = {
      Constants & shared state
      ------------------------------------------------------------------------ */
   const STORAGE_KEY = 'satvik_lang';
-  const ICONS = 'assets/images/icons.svg';
+  /* Pages inside a folder (hi/, mr/, services) set data-root="../" so asset paths still resolve. */
+  const ROOT = document.documentElement.getAttribute('data-root') || '';
+  const withRoot = (p) => (!p || /^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(p) ? p : ROOT + p);
+  /* Each language has its own URL (/, /hi/, /mr/); the page states which one it is. */
+  const PAGE_LANG = document.documentElement.getAttribute('data-page-lang');
+  const ICONS = withRoot('assets/images/icons.svg');
   const LIMITS = SITE_CONFIG.guestLimits;
   const prefersReducedMotion =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2442,6 +2474,7 @@ const SITE_CONFIG = {
      ------------------------------------------------------------------------ */
   function detectInitialLanguage() {
     const supported = SITE_CONFIG.supportedLanguages;
+    if (supported.includes(PAGE_LANG)) return PAGE_LANG;
     try {
       const urlLang = (new URLSearchParams(window.location.search).get('lang') || '').toLowerCase();
       if (supported.includes(urlLang)) return urlLang;
@@ -2522,7 +2555,8 @@ const SITE_CONFIG = {
         el.setAttribute('href', href);
         el.hidden = false;
       } else {
-        el.removeAttribute('href');
+        // Hidden until live; points at the contact section so no sample number is ever linked.
+        el.setAttribute('href', '#contact');
         el.hidden = true;
       }
     });
@@ -2548,7 +2582,7 @@ const SITE_CONFIG = {
       const key = img.getAttribute('data-config-img');
       const meta = images[key];
       if (!meta) return;
-      if (img.getAttribute('src') !== meta.src) img.setAttribute('src', meta.src);
+      if (img.getAttribute('src') !== withRoot(meta.src)) img.setAttribute('src', withRoot(meta.src));
       img.setAttribute('width', String(meta.width));
       img.setAttribute('height', String(meta.height));
       if (imgAlts[key]) img.setAttribute('alt', imgAlts[key]);
@@ -2569,18 +2603,26 @@ const SITE_CONFIG = {
     if (!script) return;
     const { contact, social, images } = SITE_CONFIG;
     const t = getTranslation('en');
-    const baseUrl = 'https://abhinavkmahaseth-boop.github.io/Satvik/';
+    const baseUrl = SITE_CONFIG.siteUrl;
     const schema = {
       '@context': 'https://schema.org',
       '@type': 'FoodEstablishment',
+      '@id': `${baseUrl}#business`,
       name: t.brand.fullName,
-      description: t.ui.hero.eyebrow,
+      description: t.pageDescIndex,
       servesCuisine: ['Indian Vegetarian', 'Maharashtrian', 'North Indian', 'Jain'],
-      areaServed: ['Nere', 'Panvel', 'Navi Mumbai'],
+      areaServed: ['Nere', 'Panvel', 'Navi Mumbai'].map((name) => ({ '@type': 'Place', name })),
       url: baseUrl,
       image: new URL(images.wedding.src, baseUrl).href,
+      knowsLanguage: ['en', 'hi', 'mr'],
     };
     if (isLive()) {
+      const rates = (SITE_CONFIG.packageMeta || []).map((m) => m.amount).filter((n) => n > 0);
+      if (rates.length) schema.priceRange = `₹${Math.min(...rates)}–₹${Math.max(...rates)} per plate`;
+      if (contact.mapsLink) schema.hasMap = contact.mapsLink;
+      if (Array.isArray(contact.openingHours) && contact.openingHours.length) {
+        schema.openingHoursSpecification = contact.openingHours;
+      }
       Object.assign(schema, {
         telephone: contact.phoneRaw,
         email: contact.email,
@@ -2710,7 +2752,7 @@ const SITE_CONFIG = {
         const selected = estimatorState.pkgKey === meta.key;
         const dishes = pkg.dishes.map((d) => `<li>${escapeHtml(d)}</li>`).join('');
         return `
-        <article class="pkg${selected ? ' is-selected' : ''}" role="listitem" data-pkg="${meta.key}">
+        <div class="pkg${selected ? ' is-selected' : ''}" role="listitem" data-pkg="${meta.key}">
           <div class="pkg-head">
             <h3 class="pkg-name">${escapeHtml(pkg.name)}</h3>
             ${meta.suggested ? `<span class="pkg-tag">${escapeHtml(pk.suggested)}</span>` : ''}
@@ -2722,7 +2764,7 @@ const SITE_CONFIG = {
                   data-pkg="${meta.key}" aria-pressed="${selected ? 'true' : 'false'}">
             ${escapeHtml(fill(selected ? pk.chosen : pk.choose, { name: pkg.name }))}
           </button>
-        </article>`;
+        </div>`;
       })
       .join('');
   }
@@ -3195,6 +3237,7 @@ const SITE_CONFIG = {
       if (settings.maps_embed_url) c.mapsEmbedUrl = settings.maps_embed_url;
       if (settings.instagram_url) SITE_CONFIG.social.instagramUrl = settings.instagram_url;
       if (settings.facebook_url) SITE_CONFIG.social.facebookUrl = settings.facebook_url;
+      if (Array.isArray(settings.hours)) c.openingHours = settings.hours;
       SITE_CONFIG.verified = { reviews: !!settings.reviews_verified, faq: !!settings.faq_verified };
       LIMITS.min = settings.min_guests || LIMITS.min;
       LIMITS.estimateMax = settings.estimate_max_guests || LIMITS.estimateMax;
@@ -3365,10 +3408,10 @@ const SITE_CONFIG = {
         const copy = t.gallerySection.items[idx] || { alt: '', caption: '' };
         if (!meta) return '';
         return `
-        <a href="${escapeHtml(meta.src)}" class="glightbox gallery-item" data-gallery="satvik"
+        <a href="${escapeHtml(withRoot(meta.src))}" class="glightbox gallery-item" data-gallery="satvik"
            data-glightbox="description: ${escapeHtml(copy.caption)}"
            aria-label="${escapeHtml(t.a11y.openPhoto)}: ${escapeHtml(copy.caption)}">
-          <img src="${escapeHtml(meta.src)}" alt="${escapeHtml(copy.alt)}" width="${meta.width}" height="${meta.height}"
+          <img src="${escapeHtml(withRoot(meta.src))}" alt="${escapeHtml(copy.alt)}" width="${meta.width}" height="${meta.height}"
                loading="lazy" decoding="async"${pos === 0 ? ' sizes="(min-width: 900px) 66vw, 100vw"' : ''} />
         </a>`;
       })
@@ -3565,7 +3608,18 @@ const SITE_CONFIG = {
       const langBtn = ev.target.closest('.lang-btn');
       if (langBtn) {
         const next = langBtn.getAttribute('data-lang');
-        if (next && next !== currentLang) setLanguage(next, true);
+        const href = langBtn.getAttribute('data-href');
+        if (next && next !== currentLang) {
+          if (href) {
+            // Separate URL per language: go there and keep the section the visitor was on,
+            // carrying the planner choices and anything typed in the enquiry form.
+            saveLanguagePreference(next);
+            carryStateForLanguageSwitch();
+            window.location.href = href + (window.location.hash || '');
+          } else {
+            setLanguage(next, true);
+          }
+        }
         return;
       }
       const tab = ev.target.closest('.cuisine-tab');
@@ -3738,11 +3792,66 @@ const SITE_CONFIG = {
     });
   }
 
+  const CARRY_KEY = 'satvik_carry';
+  const CARRY_FIELDS = ['enquiry-name', 'enquiry-phone', 'enquiry-occasion', 'enquiry-date', 'enquiry-guests', 'enquiry-diet', 'enquiry-message'];
+
+  function carryStateForLanguageSwitch() {
+    try {
+      const form = {};
+      CARRY_FIELDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && el.value) form[id] = el.value;
+      });
+      const est = Object.assign({}, estimatorState, { addons: Array.from(estimatorState.addons) });
+      sessionStorage.setItem(CARRY_KEY, JSON.stringify({ est, form, at: Date.now() }));
+    } catch (_) {
+      /* storage blocked: the new page simply starts fresh */
+    }
+  }
+
+  function restoreCarriedState() {
+    let data = null;
+    try {
+      data = JSON.parse(sessionStorage.getItem(CARRY_KEY) || 'null');
+      sessionStorage.removeItem(CARRY_KEY);
+    } catch (_) {
+      return;
+    }
+    if (!data || Date.now() - (data.at || 0) > 5 * 60 * 1000) return;
+    const est = data.est || {};
+    ['occasion', 'diet', 'guestsRaw', 'pkgKey', 'includeEstimate', 'menuInterest'].forEach((k) => {
+      if (k in est) estimatorState[k] = est[k];
+    });
+    if (Array.isArray(est.addons)) estimatorState.addons = new Set(est.addons);
+    Object.entries(data.form || {}).forEach(([id, value]) => {
+      const el = document.getElementById(id);
+      if (el && CARRY_FIELDS.includes(id)) el.value = value;
+    });
+  }
+
+  /** Old links such as /?lang=mr go to that language's own page. */
+  function redirectLanguageQuery() {
+    if (!PAGE_LANG) return false;
+    let urlLang = '';
+    try {
+      urlLang = (new URLSearchParams(window.location.search).get('lang') || '').toLowerCase();
+    } catch (_) {
+      return false;
+    }
+    if (!urlLang || urlLang === PAGE_LANG || !SITE_CONFIG.supportedLanguages.includes(urlLang)) return false;
+    const btn = document.querySelector(`.lang-btn[data-lang="${urlLang}"][data-href]`);
+    if (!btn) return false;
+    window.location.replace(btn.getAttribute('data-href') + (window.location.hash || ''));
+    return true;
+  }
+
   function boot() {
+    if (redirectLanguageQuery()) return;
     initDelegatedEvents();
     initEstimatorInputs();
     initEnquiryForm();
     initNavigation();
+    restoreCarriedState();
     setLanguage(detectInitialLanguage(), false);
     initFloatingAction();
     loadRemoteContent().then((ok) => {
