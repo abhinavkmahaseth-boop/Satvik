@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Satvik Admin</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#FFF7E7" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <!-- Sign in -->
+    <main id="login-view" class="login" hidden>
+      <form id="login-form" class="login-card" novalidate>
+        <p class="brand">Satvik</p>
+        <h1>Admin sign in</h1>
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" autocomplete="username" required />
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" autocomplete="current-password" required />
+        <p class="form-error" id="login-error" role="alert"></p>
+        <button type="submit" class="btn btn--primary btn--block">Sign in</button>
+        <p class="muted small">This area is only for the Satvik team.</p>
+      </form>
+    </main>
+
+    <!-- App -->
+    <div id="app-view" class="app" hidden>
+      <header class="topbar">
+        <button type="button" class="icon-btn nav-toggle" id="nav-toggle" aria-controls="sidenav" aria-expanded="false" aria-label="Open navigation">☰</button>
+        <p class="brand">Satvik <span>Admin</span></p>
+        <span class="mode-pill" id="mode-pill">Demo</span>
+        <a class="topbar-link" href="../" target="_blank" rel="noopener">View site ↗</a>
+      </header>
+      <nav class="sidenav" id="sidenav" aria-label="Admin sections">
+        <a href="#dashboard" data-route="dashboard">Dashboard</a>
+        <a href="#enquiries" data-route="enquiries">Enquiries <span class="badge" id="badge-enquiries" hidden></span></a>
+        <a href="#calendar" data-route="calendar">Calendar &amp; bookings</a>
+        <a href="#quotations" data-route="quotations">Quotations</a>
+        <a href="#payments" data-route="payments">Payments</a>
+        <a href="#corporate" data-route="corporate">Office meals</a>
+        <a href="#menu" data-route="menu">Menu &amp; prices</a>
+        <a href="#gallery" data-route="gallery">Gallery</a>
+        <a href="#offers" data-route="offers">Offers</a>
+        <a href="#reviews" data-route="reviews">Reviews</a>
+        <a href="#settings" data-route="settings">Settings</a>
+        <button type="button" class="link-btn signout" id="sign-out">Sign out</button>
+      </nav>
+      <main class="content" id="content" tabindex="-1" aria-live="polite"></main>
+    </div>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+
+    <dialog id="modal" class="modal" aria-labelledby="modal-title">
+      <form method="dialog" class="modal-card" id="modal-form" novalidate>
+        <div class="modal-head">
+          <h2 id="modal-title"></h2>
+          <button type="button" class="icon-btn" id="modal-close" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+        <div class="modal-foot" id="modal-foot"></div>
+      </form>
+    </dialog>
+
+    <script src="../assets/js/backend.js"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>
