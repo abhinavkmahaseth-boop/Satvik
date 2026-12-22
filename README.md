@@ -106,6 +106,12 @@ python3 tools/build.py --launch   # client domain only: indexable, robots allows
 
 Every page has its own title, description, canonical link and Open Graph tags; the three home pages link to each other with `hreflang`. The language buttons open the other language's URL and carry the planner choices and typed enquiry details across. Old links such as `/?lang=mr` redirect to `/mr/`. `links.html` is always `noindex, follow` (a link-in-bio page). Structured data: `FoodEstablishment` (contact, address, price range and opening hours appear only once live), `Service` + `BreadcrumbList` on service pages, `FAQPage` once FAQ answers are confirmed. Review stars are deliberately not marked up — Google ignores self-published review markup for local businesses.
 
+### Privacy and data (DPDP)
+- **Admin → Privacy & data**: find a customer by mobile, download or print everything held about them, correct details, record a nominee, or erase. Customers with confirmed bookings or payments keep only name, phone, bookings and payments (tax law); the rest is erased, and the remainder is erased automatically after `tax_retention_years`.
+- **Automatic erasure**: leads with no booking are erased `enquiry_retention_days` (minimum 365) after their last activity, by a daily database job at 03:00 IST. The dashboard shows what is due in the next 14 days.
+- **Archive, not delete**: enquiries are archived from the panel; permanent removal only happens through erasure.
+- **Activity log**: every change records who, when and which fields (not the personal values), kept at least one year and not editable from the panel.
+
 ## 6. Going live
 
 1. In the admin panel, fill in Settings (phone, WhatsApp, email, address, FSSAI, social links, policies), upload real photos and approve genuine reviews. The dashboard checklist shows what is missing; **Go live** switches demo mode off.

@@ -239,7 +239,7 @@
 
   async function refreshBadge() {
     try {
-      const rows = await api.select('enquiries', { select: 'id', status: 'eq.new' });
+      const rows = await api.select('enquiries', { select: 'id', status: 'eq.new', archived_at: 'is.null' });
       const b = $('#badge-enquiries');
       b.textContent = rows.length;
       b.hidden = !rows.length;
@@ -304,13 +304,14 @@
   routes.dashboard = async () => {
     await loadShared();
     const t = today();
-    const [enq, bookings, quotes, gallery, reviews, payments] = await Promise.all([
-      api.select('enquiries', { select: 'id,status,created_at', order: 'created_at.desc', limit: '500' }),
+    const [enq, bookings, quotes, gallery, reviews, payments, due] = await Promise.all([
+      api.select('enquiries', { select: 'id,status,created_at', order: 'created_at.desc', limit: '500', archived_at: 'is.null' }),
       api.select('bookings', { select: 'id,event_date,status,total,advance_due', event_date: `gte.${t}`, order: 'event_date.asc' }),
       api.select('quotations', { select: 'id,status', status: 'in.(draft,sent)' }),
       api.select('gallery', { select: 'id,is_sample,featured' }),
       api.select('reviews', { select: 'id,is_sample,approved' }),
       api.select('payments', { select: 'booking_id,amount,status', status: 'eq.paid' }),
+      api.rpc('privacy_due', { p_days_ahead: 14 }),
     ]);
     const newCount = enq.filter((e) => e.status === 'new').length;
     const in30 = bookings.filter((b) => b.event_date <= addDays(t, 30) && b.status !== 'cancelled').length;
@@ -328,6 +329,7 @@
         <a class="stat" href="#calendar"><strong>${in30}</strong><span>Events in next 30 days</span></a>
         <a class="stat" href="#quotations"><strong>${quotes.length}</strong><span>Open quotations</span></a>
         <a class="stat" href="#payments"><strong>${unpaid}</strong><span>Advances not yet received</span></a>
+        <a class="stat" href="#privacy"><strong>${(due || []).length}</strong><span>Old leads to be erased in 14 days</span></a>
       </div>
       <section class="panel">
         <h2>Launch checklist</h2>
@@ -364,15 +366,17 @@
   routes.enquiries = async () => {
     const filter = sessionStorage.getItem('enq_filter') || 'open';
     const query = { order: 'created_at.desc', limit: '300' };
+    if (filter === 'archived') query.archived_at = 'not.is.null';
+    else if (filter !== 'all') query.archived_at = 'is.null';
     if (filter === 'open') query.status = 'in.(new,contacted,quoted)';
-    else if (filter !== 'all') query.status = `eq.${filter}`;
+    else if (!['all', 'archived'].includes(filter)) query.status = `eq.${filter}`;
     const rows = await api.select('enquiries', query);
     content.innerHTML = `
       <div class="page-head"><div><h1>Enquiries</h1><p class="muted">Every enquiry previewed on the website is saved here.</p></div></div>
       <div class="toolbar">
         <label for="enq-filter" class="small" style="margin:0">Show</label>
         <select id="enq-filter">
-          ${['open', 'new', 'contacted', 'quoted', 'confirmed', 'lost', 'all']
+          ${['open', 'new', 'contacted', 'quoted', 'confirmed', 'lost', 'archived', 'all']
             .map((s) => `<option value="${s}"${s === filter ? ' selected' : ''}>${s === 'open' ? 'Open (new, contacted, quoted)' : s[0].toUpperCase() + s.slice(1)}</option>`)
             .join('')}
         </select>
@@ -383,7 +387,7 @@
               .map(
                 (e) => `
         <button class="row" data-id="${e.id}">
-          <span><span class="row-title">${h(e.name)}</span> ${status(e.status)}<br />
+          <span><span class="row-title">${h(e.name)}</span> ${status(e.status)}${e.archived_at ? ' <span class="status">archived</span>' : ''}<br />
           <span class="row-meta">${h(OCCASIONS[e.occasion] || e.occasion || '')} · ${fmtDate(e.event_date)} · ${e.guests || '—'} guests${e.total ? ` · ${inr(e.total)}` : ''}</span></span>
           <span class="row-meta">${fmtDateTime(e.created_at)}${e.follow_up_on ? `<br />Follow up ${fmtDate(e.follow_up_on)}` : ''}</span>
         </button>`
@@ -424,9 +428,8 @@
         </div>
         ${field('admin_notes', 'Internal notes (not shown to the customer)', e.admin_notes || '', { type: 'textarea' })}`,
       actions: [
-        { label: 'Delete', cls: 'btn--danger', onClick: async () => {
-            if (!confirm('Delete this enquiry permanently?')) return true;
-            await guard(() => api.remove('enquiries', { id: `eq.${e.id}` }), 'Enquiry deleted');
+        { label: e.archived_at ? 'Restore' : 'Archive', onClick: async () => {
+            await guard(() => api.rpc('set_enquiry_archived', { p_id: e.id, p_archived: !e.archived_at }), e.archived_at ? 'Enquiry restored' : 'Enquiry archived');
             refreshBadge();
             route();
           } },
@@ -1087,6 +1090,125 @@
   };
 
   /* ======================================================================
+     Privacy & data (DPDP): data requests, erasure schedule, activity log
+     ====================================================================== */
+  routes.privacy = async () => {
+    const [due, log] = await Promise.all([
+      api.rpc('privacy_due', { p_days_ahead: 14 }),
+      api.select('audit_log', { order: 'at.desc', limit: '100' }),
+    ]);
+    content.innerHTML = `
+      <div class="page-head"><div><h1>Privacy &amp; data</h1>
+        <p class="muted">Handle a customer's request to see, correct or erase their data, and see what the system erases automatically.</p></div></div>
+      <section class="panel">
+        <h2>Customer data request</h2>
+        <form id="pr-form" class="toolbar" novalidate style="margin-top:8px">
+          <label for="pr-phone" class="small" style="margin:0">Customer mobile</label>
+          <input id="pr-phone" type="tel" inputmode="numeric" placeholder="98XXXXXXXX" />
+          <button class="btn btn--primary" type="submit">Find</button>
+        </form>
+        <div id="pr-result"></div>
+      </section>
+      <section class="panel">
+        <h2>Due for automatic erasure (next 14 days)</h2>
+        <p class="muted small">Leads with no booking are erased ${h(settings.enquiry_retention_days || 365)} days after their last activity (Settings → Data retention). Customers with bookings are never erased automatically; their records are kept for tax.</p>
+        <div class="list">${due && due.length ? due.map((d) => `<div class="row"><span><span class="row-title">${h(d.name)}</span><br /><span class="row-meta">${h(phonePretty(d.phone))} · last activity ${fmtDate(d.last_activity)}</span></span><span class="row-meta">erased on ${fmtDate(d.erase_on)}</span></div>`).join('') : '<p class="empty">Nothing due.</p>'}</div>
+      </section>
+      <section class="panel">
+        <h2>Activity log</h2>
+        <p class="muted small">Who changed what, kept for at least one year. Entries cannot be edited or deleted from the panel. Personal values are not stored here, only which fields changed.</p>
+        <div class="table-wrap"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Record</th><th>Details</th></tr></thead><tbody>
+        ${log.length ? log.map((l) => `<tr><td>${fmtDateTime(l.at)}</td><td>${h(l.actor_email || (l.detail && l.detail.via) || 'system')}</td><td>${h(l.action)}</td><td>${h(l.table_name || '')}</td><td class="small">${h(l.detail ? (l.detail.fields ? `changed: ${l.detail.fields.join(', ')}` : l.detail.via === 'website' ? 'from the website enquiry form' : Object.entries(l.detail).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`).join(' · ')) : '')}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">No activity yet.</td></tr>'}
+        </tbody></table></div>
+      </section>`;
+    $('#pr-form').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const data = await guard(() => api.rpc('privacy_find', { p_phone: $('#pr-phone').value }));
+      renderPrivacyResult(data);
+    });
+  };
+
+  function renderPrivacyResult(d) {
+    const box = $('#pr-result');
+    const count = (k) => (d[k] || []).length;
+    if (!d.found && !count('enquiries')) {
+      box.innerHTML = `<p class="empty">No records for ${h(phonePretty(d.phone))}.</p>`;
+      return;
+    }
+    const c = d.customer || {};
+    box.innerHTML = `
+      <div class="cards" style="margin-top:12px">
+        <div class="stat"><strong>${count('enquiries')}</strong><span>Enquiries</span></div>
+        <div class="stat"><strong>${count('bookings')}</strong><span>Bookings</span></div>
+        <div class="stat"><strong>${count('quotations')}</strong><span>Quotations</span></div>
+        <div class="stat"><strong>${count('payments')}</strong><span>Payments</span></div>
+        <div class="stat"><strong>${count('reviews')}</strong><span>Reviews</span></div>
+      </div>
+      ${d.found ? `<form id="pr-edit" novalidate><div class="grid2">
+          <div class="fld"><label for="pr-name">Name</label><input id="pr-name" value="${h(c.name)}" /></div>
+          <div class="fld"><label for="pr-ph">Mobile</label><input id="pr-ph" value="${h(c.phone)}" /></div>
+          <div class="fld"><label for="pr-email">Email</label><input id="pr-email" type="email" value="${h(c.email || '')}" /></div>
+          <div class="fld"><label for="pr-nominee">Nominee (name and contact, if the customer named one)</label><input id="pr-nominee" value="${h(c.nominee || '')}" maxlength="300" /></div>
+        </div>
+        ${c.erasure_requested_at ? `<p class="small"><strong>Erasure requested ${fmtDate(c.erasure_requested_at)}.</strong> Remaining records are kept only for tax law and are erased automatically when that period ends.</p>` : ''}
+        <div class="toolbar" style="margin-top:12px">
+          <button type="submit" class="btn btn--quiet">Save corrections</button>
+          <button type="button" class="btn btn--quiet" id="pr-download">Download copy (JSON)</button>
+          <button type="button" class="btn btn--quiet" id="pr-print">Printable summary</button>
+          <button type="button" class="btn btn--danger" id="pr-erase">Erase this customer's data</button>
+        </div></form>` : '<p class="muted small">Only enquiries exist for this number (no customer record).</p>'}`;
+    if (!d.found) return;
+    $('#pr-edit').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      await guard(() => api.rpc('privacy_update', { p_customer: c.id, p_name: $('#pr-name').value, p_phone: $('#pr-ph').value, p_email: $('#pr-email').value, p_nominee: $('#pr-nominee').value }), 'Corrections saved');
+    });
+    $('#pr-download').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `satvik-data-${c.phone}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    });
+    $('#pr-print').addEventListener('click', () => printPrivacySummary(d));
+    $('#pr-erase').addEventListener('click', async () => {
+      const hasTax = (d.payments || []).length || (d.bookings || []).some((b) => ['confirmed', 'completed'].includes(b.status));
+      const msg = hasTax
+        ? 'This customer has confirmed bookings or payments. Enquiries, reviews, draft quotations, email, nominee and venue/menu notes will be erased now. Name, phone, bookings and payments are kept only for tax law and erased automatically later.\n\nType ERASE to continue.'
+        : 'All of this customer\'s data will be permanently erased. This cannot be undone.\n\nType ERASE to continue.';
+      if ((prompt(msg) || '').trim() !== 'ERASE') return;
+      const r = await guard(() => api.rpc('privacy_erase', { p_customer: c.id, p_reason: 'request' }));
+      toast(r.keptForTax ? 'Erased. Tax records kept with minimum details.' : 'All data erased.');
+      $('#pr-result').innerHTML = '';
+    });
+  }
+
+  function printPrivacySummary(d) {
+    const c = d.customer || {};
+    const w = window.open('', '_blank');
+    if (!w) { toast('Allow pop-ups to print.', true); return; }
+    const sec = (title, rows, cols) => `<h2>${h(title)} (${rows.length})</h2>${rows.length ? `<table><tr>${cols.map((x) => `<th>${h(x[0])}</th>`).join('')}</tr>${rows.map((r) => `<tr>${cols.map((x) => `<td>${h(x[1](r))}</td>`).join('')}</tr>`).join('')}</table>` : '<p>None.</p>'}`;
+    w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Data summary</title>
+      <style>body{font:14px/1.5 system-ui,sans-serif;margin:32px;color:#30221d;max-width:800px}h1{color:#a32f20}table{width:100%;border-collapse:collapse;margin:8px 0 16px}td,th{border-bottom:1px solid #e3cfa6;padding:6px;text-align:left;vertical-align:top}@media print{button{display:none}}</style></head><body>
+      <button id="print-btn" style="float:right">Print</button>
+      <h1>Personal data held by ${h(settings.business_name)}</h1>
+      <p>Prepared ${fmtDate(new Date().toISOString())} for ${h(c.name)} (${h(phonePretty(c.phone))}).${c.email ? ` Email: ${h(c.email)}.` : ''}${c.nominee ? ` Nominee: ${h(c.nominee)}.` : ''}</p>
+      <p>Purpose: replying to enquiries, quotations, bookings, invoices and the accounts and tax records the law requires.</p>
+      ${sec('Enquiries', d.enquiries || [], [['Received', (r) => fmtDate(r.created_at)], ['Occasion', (r) => r.occasion || ''], ['Event date', (r) => fmtDate(r.event_date)], ['Guests', (r) => r.guests || ''], ['Notes', (r) => r.notes || '']])}
+      ${sec('Bookings', d.bookings || [], [['Event date', (r) => fmtDate(r.event_date)], ['Status', (r) => r.status], ['Venue', (r) => r.venue || ''], ['Total', (r) => inr(r.total)]])}
+      ${sec('Quotations', d.quotations || [], [['Number', (r) => r.number], ['Date', (r) => fmtDate(r.created_at)], ['Total', (r) => inr(r.total)], ['Status', (r) => r.status]])}
+      ${sec('Payments', d.payments || [], [['Date', (r) => fmtDate(r.created_at)], ['Amount', (r) => inr(r.amount)], ['Method', (r) => r.method]])}
+      ${sec('Reviews', d.reviews || [], [['Date', (r) => fmtDate(r.created_at)], ['Rating', (r) => r.rating], ['Text', (r) => r.text]])}
+      <p>Data is stored with our database provider in Mumbai, India. To correct or erase it, contact us using the details on our privacy policy.</p>
+      </body></html>`);
+    w.document.close();
+    const pb = w.document.getElementById('print-btn');
+    if (pb) pb.addEventListener('click', () => w.print());
+  }
+
+  /* ======================================================================
      Settings
      ====================================================================== */
   routes.settings = async () => {
@@ -1116,6 +1238,10 @@
           ${field('advance_percent', 'Advance to hold a date (%)', s.advance_percent, { type: 'number', attrs: 'min="0" max="100"' })}
           ${field('min_guests', 'Minimum guests', s.min_guests, { type: 'number', attrs: 'min="1"' })}
           ${field('gst_rate', 'GST rate on catering (%)', s.gst_rate, { type: 'number', attrs: 'min="0" step="0.01"' })}
+        </div></fieldset>
+        <fieldset><legend>Data retention (DPDP)</legend><div class="grid2">
+          ${field('enquiry_retention_days', 'Erase leads with no booking after (days, minimum 365)', s.enquiry_retention_days, { type: 'number', attrs: 'min="365" max="1825"' })}
+          ${field('tax_retention_years', 'Keep booking and payment records for (years after the event)', s.tax_retention_years, { type: 'number', attrs: 'min="6" max="12"' })}
         </div>${field('prices_include_gst', 'Menu prices already include GST', s.prices_include_gst, { type: 'checkbox' })}</fieldset>
         <fieldset><legend>Policies &amp; quotations</legend>
           ${langFields('cancellation_policy', 'Cancellation & refund policy', s.cancellation_policy, { type: 'textarea' })}
@@ -1145,7 +1271,8 @@
       if (wa && !/^91[6-9]\d{9}$/.test(wa)) { err.textContent = 'WhatsApp number must be 91 followed by a 10-digit mobile number.'; return; }
       if (v.postal_code && !/^\d{6}$/.test(v.postal_code)) { err.textContent = 'PIN code must be 6 digits.'; return; }
       if (v.fssai && !/^\d{14}$/.test(v.fssai)) { err.textContent = 'FSSAI licence number must be 14 digits.'; return; }
-      const nums = ['events_per_day', 'min_lead_days', 'advance_percent', 'min_guests', 'gst_rate'];
+      const nums = ['events_per_day', 'min_lead_days', 'advance_percent', 'min_guests', 'gst_rate', 'enquiry_retention_days', 'tax_retention_years'];
+      if (Number(v.enquiry_retention_days) < 365) { err.textContent = 'The DPDP Rules require keeping data for at least one year (365 days).'; return; }
       const row = {};
       Object.keys(v).forEach((k) => {
         if (k.includes('.')) return;
