@@ -2278,3 +2278,11 @@ h4 {
 .policy-table th {
   font-weight: 600;
 }
+.privacy-note {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.privacy-note a {
+  color: var(--vermilion);
+}
