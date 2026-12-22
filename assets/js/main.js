@@ -3292,15 +3292,15 @@ const SITE_CONFIG = {
     if (!window.SatvikAPI) return false;
     const api = window.SatvikAPI;
     try {
-      const [settingsRows, packages, addons, gallery, offers, reviews] = await Promise.all([
-        api.select('site_settings', { id: 'eq.1' }),
+      const [settings, packages, addons, gallery, offers, reviews] = await Promise.all([
+        api.rpc('get_public_settings'), // safe subset only; contact details appear once live
         api.select('packages', { order: 'sort.asc' }),
         api.select('addons', { order: 'sort.asc' }),
         api.select('gallery', { order: 'sort.asc', featured: 'eq.true' }),
         api.select('offers', { order: 'created_at.desc', limit: '1' }),
-        api.select('reviews', { order: 'created_at.desc', limit: '12' }),
+        api.select('reviews', { select: 'id,name,event_type,text,rating,language,is_sample,created_at', order: 'created_at.desc', limit: '12' }),
       ]);
-      applyRemoteContent({ settings: settingsRows && settingsRows[0], packages, addons, gallery, offers, reviews });
+      applyRemoteContent({ settings, packages, addons, gallery, offers, reviews });
       return true;
     } catch (err) {
       return false; // keep the built-in SITE_CONFIG content
@@ -3315,8 +3315,9 @@ const SITE_CONFIG = {
       return;
     }
     const text = pickLang(activeOffer.text, currentLang);
-    el.innerHTML = activeOffer.link
-      ? `<a href="${escapeHtml(activeOffer.link)}">${escapeHtml(text)}</a>`
+    const safeLink = /^(#[\w-]*|\/(?!\/)\S*|https:\/\/\S+)$/.test(activeOffer.link || '') ? activeOffer.link : '';
+    el.innerHTML = safeLink
+      ? `<a href="${escapeHtml(withRoot(safeLink.startsWith('/') ? safeLink.slice(1) : safeLink))}">${escapeHtml(text)}</a>`
       : `<span>${escapeHtml(text)}</span>`;
     el.hidden = !text;
   }

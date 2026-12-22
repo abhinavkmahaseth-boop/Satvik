@@ -6,6 +6,13 @@
 (function () {
   'use strict';
 
+  // Refuse to run inside someone else's frame (clickjacking).
+  if (window.top !== window.self) {
+    document.documentElement.innerHTML = '';
+    window.top.location.href = window.location.href;
+    return;
+  }
+
   const api = window.SatvikAPI.admin;
   const auth = window.SatvikAPI.auth;
   const $ = (sel, root) => (root || document).querySelector(sel);
@@ -578,7 +585,7 @@
         </div>
         ${field('menu_notes', 'Final menu notes (shown to the customer)', b.menu_notes || e.notes || '', { type: 'textarea' })}
         ${field('notes', 'Internal notes', b.notes || '', { type: 'textarea' })}
-        ${portal ? `<p class="small">Customer portal: <button type="button" class="link-btn" id="copy-portal">Copy private link</button></p>` : '<p class="muted small">A private customer portal link appears after saving.</p>'}`,
+        ${portal ? `<p class="small">Customer portal: <button type="button" class="link-btn" id="copy-portal">Copy private link</button> · <button type="button" class="link-btn" id="rotate-portal">Issue a new link</button></p>` : '<p class="muted small">A private customer portal link appears after saving.</p>'}`,
       actions: [
         ...(b.id ? [{ label: 'Record payment', onClick: async () => { recordPayment({ booking_id: b.id }); return true; } }] : []),
         { label: 'Save booking', cls: 'btn--primary', onClick: async (v) => {
@@ -600,6 +607,13 @@
     });
     const cp = $('#copy-portal');
     if (cp) cp.addEventListener('click', () => copy(portal));
+    const rp = $('#rotate-portal');
+    if (rp)
+      rp.addEventListener('click', async () => {
+        if (!confirm('Issue a new private link? The old link stops working immediately.')) return;
+        const token = await guard(() => api.rpc('rotate_portal_token', { p_kind: 'customer', p_id: customer.id }), 'New link issued');
+        copy(`${SITE_BASE}portal.html#${token}`);
+      });
   }
 
   /* ======================================================================
@@ -716,7 +730,7 @@
       <style>body{font:14px/1.5 Poppins,system-ui,sans-serif;color:#30221d;margin:32px;max-width:780px}h1{font:700 28px Georgia,serif;color:#a32f20;margin:0}
       .rule{border-top:2px solid #a32f20;margin:12px 0 18px}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border-bottom:1px solid #e3cfa6;padding:8px;text-align:left}
       td.n,th.n{text-align:right}.tot td{font-weight:600}.muted{color:#5b4a42}.demo{border:1px dashed #bf873c;padding:6px 10px;display:inline-block}@media print{button{display:none}}</style></head><body>
-      <button onclick="window.print()" style="float:right;padding:8px 14px">Print / Save as PDF</button>
+      <button id="print-btn" style="float:right;padding:8px 14px">Print / Save as PDF</button>
       <h1>${h(s.business_name)}</h1>
       <div class="muted">${h([s.street_address, s.city, s.postal_code].filter(Boolean).join(', ') || 'Nere–Panvel, Navi Mumbai')}${s.phone_display ? ` · ${h(s.phone_display)}` : ''}${s.gstin ? ` · GSTIN ${h(s.gstin)}` : ''}${s.fssai ? ` · FSSAI ${h(s.fssai)}` : ''}</div>
       ${s.demo_enabled ? '<p class="demo">Demo — sample business details</p>' : ''}
@@ -733,6 +747,8 @@
       ${s.cancellation_policy && s.cancellation_policy.en ? `<p class="muted"><strong>Cancellation &amp; refunds:</strong> ${h(s.cancellation_policy.en)}</p>` : ''}
       <p class="muted">This quotation is not a booking. The date is held only after the advance is received.</p></body></html>`);
     w.document.close();
+    const pb = w.document.getElementById('print-btn');
+    if (pb) pb.addEventListener('click', () => w.print());
   }
 
   /* ======================================================================
@@ -808,7 +824,7 @@
         </div>${field('address', 'Delivery address', a.address || '', { type: 'textarea' })}
         <fieldset><legend>Meals</legend>${['breakfast', 'lunch', 'dinner'].map((m) => `<label class="check"><input type="checkbox" name="meals" data-multi="1" value="${m}"${(a.meals || ['lunch']).includes(m) ? ' checked' : ''} /> ${m[0].toUpperCase() + m.slice(1)}</label>`).join('')}</fieldset>
         ${field('active', 'Active', a.active !== false, { type: 'checkbox' })}
-        ${portal ? `<p class="small">Office link: <button type="button" class="link-btn" id="copy-office">Copy private link</button></p>` : ''}`,
+        ${portal ? `<p class="small">Office link: <button type="button" class="link-btn" id="copy-office">Copy private link</button> · <button type="button" class="link-btn" id="rotate-office">Issue a new link</button></p>` : ''}`,
       actions: [{ label: 'Save', cls: 'btn--primary', onClick: async (v) => {
         if (!v.company.trim()) { toast('Enter the company name.', true); return true; }
         const row = { company: v.company.trim(), contact_name: v.contact_name || null, phone: v.phone || null, email: v.email || null, gstin: v.gstin || null,
@@ -820,6 +836,13 @@
     });
     const c = $('#copy-office');
     if (c) c.addEventListener('click', () => copy(portal));
+    const ro = $('#rotate-office');
+    if (ro)
+      ro.addEventListener('click', async () => {
+        if (!confirm('Issue a new private link? The old link stops working immediately.')) return;
+        const token = await guard(() => api.rpc('rotate_portal_token', { p_kind: 'corporate', p_id: a.id }), 'New link issued');
+        copy(`${SITE_BASE}office.html#${token}`);
+      });
   }
 
   async function accountOrders(a, month) {
@@ -1019,6 +1042,7 @@
         { label: 'Save', cls: 'btn--primary', onClick: async (v) => {
           const text = collectLang(v, 'text');
           if (!text.en) { toast('Enter at least the English text.', true); return true; }
+          if (v.link && !/^(#[\w-]*|\/(?!\/)\S*|https:\/\/\S+)$/.test(v.link)) { toast('The link must start with #, / or https://', true); return true; }
           const row = { text, link: v.link || null, starts_on: v.starts_on || null, ends_on: v.ends_on || null, active: v.active };
           if (o.id) await guard(() => api.update('offers', { id: `eq.${o.id}` }, row), 'Saved');
           else await guard(() => api.insert('offers', row), 'Offer added');

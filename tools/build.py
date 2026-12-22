@@ -152,7 +152,8 @@ def prerender(base, use_db, launch):
             page.route(target, lambda route, _req=None, body=page_html: route.fulfill(status=200, content_type='text/html; charset=utf-8', body=body))
             if not use_db:
                 page.route(re.compile(r'.*supabase\.co/.*'), lambda route: route.abort())
-            page.route(re.compile(r'.*(fonts\.googleapis|fonts\.gstatic|cdn\.jsdelivr)\.*'), lambda route: route.abort())
+            page.route(re.compile(r'.*(fonts\.googleapis|fonts\.gstatic)\..*'), lambda route: route.abort())
+            page.route(re.compile(r'.*/assets/vendor/glightbox/.*'), lambda route: route.abort())
             page.goto(target, wait_until='load')
             page.wait_for_timeout(2500 if use_db else 600)
             if errors:
