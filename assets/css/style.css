@@ -2118,3 +2118,46 @@ h4 {
   align-items: center;
   font-size: 0.9375rem;
 }
+
+/* Live content: offer banner, save status, date availability, honeypot */
+.offer-banner {
+  background: var(--vermilion);
+  color: var(--paper);
+  text-align: center;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.offer-banner a,
+.offer-banner span {
+  display: block;
+  padding: 10px var(--gutter);
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.save-status {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--brass);
+  background: #fff;
+  font-size: 0.9375rem;
+}
+.save-status:empty {
+  display: none;
+}
+.date-status:empty {
+  display: none;
+}
+.date-status[data-status='open'] {
+  color: #245c2e;
+}
+.date-status[data-status='full'],
+.date-status[data-status='limited'] {
+  color: var(--error);
+}
+.hp {
+  position: absolute !important;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

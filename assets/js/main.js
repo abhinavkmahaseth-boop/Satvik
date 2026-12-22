@@ -289,6 +289,17 @@ const SITE_CONFIG = {
           copied: 'Message copied.',
           copyFailed: 'Copying is not available here. Select the text above to copy it.',
           edit: 'Edit details',
+          saving: 'Saving your enquiry…',
+          saved: 'Your enquiry has been saved. Satvik will reply to confirm availability and the menu.',
+          saveFailed: 'We could not save your enquiry online. Please send the message below so it reaches us.',
+          rateLimited: 'Too many enquiries from this number in the last hour. Please try again later.',
+          availability: {
+            checking: 'Checking this date…',
+            open: 'This date currently has availability.',
+            limited: 'This date is filling up — enquire soon.',
+            full: 'This date looks fully booked. You can still enquire or choose another date.',
+            closed: 'This date is too soon to plan online. Please enquire and we will check.',
+          },
           errors: {
             occasion: 'Choose an occasion.',
             guests: 'Enter a whole number of guests from 50 to 5,000.',
@@ -995,6 +1006,17 @@ const SITE_CONFIG = {
           copied: 'संदेश कॉपी हो गया।',
           copyFailed: 'यहाँ कॉपी उपलब्ध नहीं है। ऊपर का टेक्स्ट चुनकर कॉपी करें।',
           edit: 'जानकारी बदलें',
+          saving: 'आपकी पूछताछ सेव हो रही है…',
+          saved: 'आपकी पूछताछ सेव हो गई है। सात्विक उपलब्धता और मेनू की पुष्टि के लिए जवाब देगा।',
+          saveFailed: 'पूछताछ ऑनलाइन सेव नहीं हो सकी। कृपया नीचे दिया संदेश भेजें ताकि यह हम तक पहुँचे।',
+          rateLimited: 'इस नंबर से पिछले एक घंटे में बहुत सारी पूछताछ आई हैं। कृपया बाद में कोशिश करें।',
+          availability: {
+            checking: 'तारीख जाँची जा रही है…',
+            open: 'इस तारीख पर अभी जगह उपलब्ध है।',
+            limited: 'यह तारीख भर रही है — जल्दी पूछताछ करें।',
+            full: 'यह तारीख पूरी तरह बुक लगती है। आप फिर भी पूछताछ कर सकते हैं या दूसरी तारीख चुनें।',
+            closed: 'यह तारीख ऑनलाइन योजना के लिए बहुत जल्दी है। पूछताछ भेजें, हम जाँच करेंगे।',
+          },
           errors: {
             occasion: 'अवसर चुनें।',
             guests: '50 से 5,000 के बीच मेहमानों की पूरी संख्या लिखें।',
@@ -1702,6 +1724,17 @@ const SITE_CONFIG = {
           copied: 'संदेश कॉपी झाला.',
           copyFailed: 'येथे कॉपी उपलब्ध नाही. वरचा मजकूर निवडून कॉपी करा.',
           edit: 'माहिती बदला',
+          saving: 'तुमची चौकशी सेव्ह होत आहे…',
+          saved: 'तुमची चौकशी सेव्ह झाली आहे. सात्विक उपलब्धता आणि मेनूची खात्री करण्यासाठी उत्तर देईल.',
+          saveFailed: 'चौकशी ऑनलाइन सेव्ह होऊ शकली नाही. कृपया खालील संदेश पाठवा म्हणजे तो आमच्यापर्यंत पोहोचेल.',
+          rateLimited: 'या नंबरवरून गेल्या तासात खूप चौकशा आल्या आहेत. कृपया नंतर प्रयत्न करा.',
+          availability: {
+            checking: 'तारीख तपासत आहोत…',
+            open: 'या तारखेला सध्या जागा उपलब्ध आहे.',
+            limited: 'ही तारीख भरत आहे — लवकर चौकशी करा.',
+            full: 'ही तारीख पूर्ण बुक दिसते. तरीही चौकशी करू शकता किंवा दुसरी तारीख निवडा.',
+            closed: 'ही तारीख ऑनलाइन नियोजनासाठी खूप जवळ आहे. चौकशी पाठवा, आम्ही तपासू.',
+          },
           errors: {
             occasion: 'प्रसंग निवडा.',
             guests: '५० ते ५,००० दरम्यान पाहुण्यांची पूर्ण संख्या लिहा.',
@@ -3065,6 +3098,7 @@ const SITE_CONFIG = {
     if (!form || !preview) return;
     draftOpen = true;
     refreshDraft();
+    saveEnquiry();
     form.hidden = true;
     preview.hidden = false;
     const status = document.getElementById('copy-status');
@@ -3102,7 +3136,10 @@ const SITE_CONFIG = {
     const form = document.getElementById('enquiry-form');
     if (!form) return;
     const dateInput = document.getElementById('enquiry-date');
-    if (dateInput) dateInput.setAttribute('min', todayIso());
+    if (dateInput) {
+      dateInput.setAttribute('min', todayIso());
+      dateInput.addEventListener('change', checkDateAvailability);
+    }
 
     Object.keys(enquiryFieldIds).forEach((key) => {
       const input = document.getElementById(enquiryFieldIds[key]);
@@ -3125,6 +3162,185 @@ const SITE_CONFIG = {
       }
       showDraft();
     });
+  }
+
+
+  /* ------------------------------------------------------------------------
+     Live content from the database (falls back to SITE_CONFIG if unreachable)
+     ------------------------------------------------------------------------ */
+  const LANGS = SITE_CONFIG.supportedLanguages;
+  let lastSavedSignature = '';
+  let availabilityTimer = null;
+  let activeOffer = null;
+
+  function pickLang(obj, lang) {
+    if (!obj || typeof obj !== 'object') return obj || '';
+    return obj[lang] || obj.en || '';
+  }
+
+  function applyRemoteContent(data) {
+    const { settings, packages, addons, gallery, offers, reviews } = data;
+    if (settings) {
+      SITE_CONFIG.demo.enabled = !!settings.demo_enabled;
+      const c = SITE_CONFIG.contact;
+      if (settings.phone_display) c.phoneDisplay = settings.phone_display;
+      if (settings.phone_raw) c.phoneRaw = settings.phone_raw;
+      if (settings.whatsapp_number) c.whatsappNumber = settings.whatsapp_number;
+      if (settings.email) c.email = settings.email;
+      if (settings.fssai) c.fssai = settings.fssai;
+      if (settings.street_address) c.streetAddress = settings.street_address;
+      if (settings.city) c.city = settings.city;
+      if (settings.postal_code) c.postalCode = settings.postal_code;
+      if (settings.maps_link) c.mapsLink = settings.maps_link;
+      if (settings.maps_embed_url) c.mapsEmbedUrl = settings.maps_embed_url;
+      if (settings.instagram_url) SITE_CONFIG.social.instagramUrl = settings.instagram_url;
+      if (settings.facebook_url) SITE_CONFIG.social.facebookUrl = settings.facebook_url;
+      SITE_CONFIG.verified = { reviews: !!settings.reviews_verified, faq: !!settings.faq_verified };
+      LIMITS.min = settings.min_guests || LIMITS.min;
+      LIMITS.estimateMax = settings.estimate_max_guests || LIMITS.estimateMax;
+      LIMITS.enquiryMax = settings.enquiry_max_guests || LIMITS.enquiryMax;
+    }
+    if (Array.isArray(packages) && packages.length) {
+      SITE_CONFIG.packageMeta = packages.map((p) => ({ key: p.key, amount: p.rate, price: formatInr(p.rate), suggested: !!p.suggested }));
+      LANGS.forEach((lang) => {
+        SITE_CONFIG.translations[lang].menuSection.packages = packages.map((p) => ({
+          name: pickLang(p.name, lang),
+          tagline: pickLang(p.tagline, lang),
+          dishes: (p.dishes && (p.dishes[lang] || p.dishes.en)) || [],
+        }));
+      });
+      if (!SITE_CONFIG.packageMeta.some((m) => m.key === estimatorState.pkgKey)) {
+        const sug = SITE_CONFIG.packageMeta.find((m) => m.suggested) || SITE_CONFIG.packageMeta[0];
+        estimatorState.pkgKey = sug.key;
+      }
+    }
+    if (Array.isArray(addons)) {
+      SITE_CONFIG.estimatorAddons = addons.map((a) => ({ key: a.key, amount: a.rate }));
+      LANGS.forEach((lang) => {
+        const labels = {};
+        addons.forEach((a) => (labels[a.key] = pickLang(a.label, lang)));
+        SITE_CONFIG.translations[lang].estimator.addons = labels;
+      });
+      Array.from(estimatorState.addons).forEach((k) => {
+        if (!addons.some((a) => a.key === k)) estimatorState.addons.delete(k);
+      });
+    }
+    if (Array.isArray(gallery) && gallery.length) {
+      SITE_CONFIG.images.gallery = gallery.map((g) => ({ src: g.image_url, width: g.width || 960, height: g.height || 720 }));
+      SITE_CONFIG.galleryFeatured = gallery.map((_, i) => i);
+      LANGS.forEach((lang) => {
+        SITE_CONFIG.translations[lang].gallerySection.items = gallery.map((g) => ({
+          caption: pickLang(g.caption, lang),
+          alt: pickLang(g.alt, lang),
+        }));
+      });
+    }
+    const real = Array.isArray(reviews) ? reviews.filter((r) => !r.is_sample) : [];
+    if (real.length) {
+      LANGS.forEach((lang) => {
+        SITE_CONFIG.translations[lang].reviewsSection.items = real.map((r) => ({ name: r.name, eventType: r.event_type || '', text: r.text }));
+      });
+      SITE_CONFIG.verified.reviews = true;
+    }
+    activeOffer = Array.isArray(offers) && offers.length ? offers[0] : null;
+  }
+
+  async function loadRemoteContent() {
+    if (!window.SatvikAPI) return false;
+    const api = window.SatvikAPI;
+    try {
+      const [settingsRows, packages, addons, gallery, offers, reviews] = await Promise.all([
+        api.select('site_settings', { id: 'eq.1' }),
+        api.select('packages', { order: 'sort.asc' }),
+        api.select('addons', { order: 'sort.asc' }),
+        api.select('gallery', { order: 'sort.asc', featured: 'eq.true' }),
+        api.select('offers', { order: 'created_at.desc', limit: '1' }),
+        api.select('reviews', { order: 'created_at.desc', limit: '12' }),
+      ]);
+      applyRemoteContent({ settings: settingsRows && settingsRows[0], packages, addons, gallery, offers, reviews });
+      return true;
+    } catch (err) {
+      return false; // keep the built-in SITE_CONFIG content
+    }
+  }
+
+  function renderOffer() {
+    const el = document.getElementById('offer-banner');
+    if (!el) return;
+    if (!activeOffer) {
+      el.hidden = true;
+      return;
+    }
+    const text = pickLang(activeOffer.text, currentLang);
+    el.innerHTML = activeOffer.link
+      ? `<a href="${escapeHtml(activeOffer.link)}">${escapeHtml(text)}</a>`
+      : `<span>${escapeHtml(text)}</span>`;
+    el.hidden = !text;
+  }
+
+  /* Save the enquiry when it is previewed, so it is never lost. */
+  async function saveEnquiry() {
+    const status = document.getElementById('save-status');
+    const e = getTranslation().ui.enquiry;
+    if (!window.SatvikAPI) return;
+    const val = (id) => {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    };
+    const est = estimatorState.includeEstimate ? computeEstimate() : null;
+    const payload = {
+      name: val('enquiry-name'),
+      phone: val('enquiry-phone'),
+      occasion: estimatorState.occasion,
+      date: val('enquiry-date'),
+      guests: Number(estimatorState.guestsRaw),
+      diet: estimatorState.diet,
+      package: est ? est.pkg.key : estimatorState.includeEstimate ? estimatorState.pkgKey : null,
+      addons: est ? est.extras.map((a) => a.key) : [],
+      includeEstimate: !!est,
+      menuInterest: estimatorState.menuInterest || null,
+      notes: val('enquiry-message'),
+      language: currentLang,
+      source: (new URLSearchParams(window.location.search).get('utm_source') || document.referrer || '').slice(0, 120),
+      pageUrl: window.location.href.slice(0, 300),
+      website: val('enquiry-website'),
+    };
+    const signature = JSON.stringify(payload);
+    if (signature === lastSavedSignature) return;
+    if (status) status.textContent = e.saving;
+    try {
+      await window.SatvikAPI.rpc('submit_enquiry', { p: payload });
+      lastSavedSignature = signature;
+      if (status) status.textContent = e.saved;
+    } catch (err) {
+      if (status) status.textContent = /rate_limited/.test(err.message) ? e.rateLimited : e.saveFailed;
+    }
+  }
+
+  function checkDateAvailability() {
+    const input = document.getElementById('enquiry-date');
+    const out = document.getElementById('enquiry-date-status');
+    if (!input || !out || !window.SatvikAPI) return;
+    clearTimeout(availabilityTimer);
+    const day = input.value;
+    const a = getTranslation().ui.enquiry.availability;
+    if (!day || day < todayIso()) {
+      out.textContent = '';
+      out.removeAttribute('data-status');
+      return;
+    }
+    out.textContent = a.checking;
+    availabilityTimer = setTimeout(async () => {
+      try {
+        const rows = await window.SatvikAPI.rpc('get_availability', { p_from: day, p_to: day });
+        const st = rows && rows[0] ? rows[0].status : null;
+        if (input.value !== day) return;
+        out.textContent = st ? a[st] : '';
+        if (st) out.setAttribute('data-status', st);
+      } catch (_) {
+        out.textContent = '';
+      }
+    }, 250);
   }
 
   /* ------------------------------------------------------------------------
@@ -3508,7 +3724,12 @@ const SITE_CONFIG = {
     renderGallery();
     renderTestimonials();
     renderFaqAccordion();
+    renderOffer();
     initLightbox();
+    const dateStatus = document.getElementById('enquiry-date-status');
+    if (dateStatus && dateStatus.getAttribute('data-status')) {
+      dateStatus.textContent = getTranslation().ui.enquiry.availability[dateStatus.getAttribute('data-status')];
+    }
 
     // Re-translate any visible enquiry errors without clearing the visitor's input.
     Object.keys(enquiryFieldIds).forEach((key) => {
@@ -3524,6 +3745,9 @@ const SITE_CONFIG = {
     initNavigation();
     setLanguage(detectInitialLanguage(), false);
     initFloatingAction();
+    loadRemoteContent().then((ok) => {
+      if (ok) setLanguage(currentLang, false);
+    });
   }
 
   if (document.readyState === 'loading') {

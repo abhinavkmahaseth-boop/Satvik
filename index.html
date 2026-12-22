@@ -119,6 +119,8 @@
       </div>
     </header>
 
+    <div class="offer-banner" id="offer-banner" role="note" hidden></div>
+
     <!-- Mobile drawer -->
     <div id="mobile-nav" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
       <div class="drawer-panel">
@@ -501,6 +503,7 @@
                   <label for="enquiry-date"><span data-i18n="enquiry.labelDate">Event date</span> <span aria-hidden="true">*</span></label>
                   <input type="date" id="enquiry-date" name="date" required aria-describedby="enquiry-date-error" />
                   <p class="field-error" id="enquiry-date-error" role="alert"></p>
+                  <p class="hint date-status" id="enquiry-date-status" aria-live="polite"></p>
                 </div>
                 <div class="field">
                   <label for="enquiry-guests"><span data-i18n="ui.enquiry.guestsLabel">Guests</span> <span aria-hidden="true">*</span></label>
@@ -520,6 +523,11 @@
                 </div>
               </div>
 
+              <div class="hp" aria-hidden="true">
+                <label for="enquiry-website">Website</label>
+                <input type="text" id="enquiry-website" name="website" tabindex="-1" autocomplete="off" />
+              </div>
+
               <button type="submit" id="enquiry-submit" class="btn btn--primary btn--block btn--lg">
                 <span data-i18n="ui.enquiry.preview">Preview message</span>
               </button>
@@ -527,6 +535,7 @@
 
             <div id="enquiry-preview" class="draft" hidden tabindex="-1" aria-labelledby="draft-title">
               <h3 id="draft-title" class="draft-title" data-i18n="ui.enquiry.previewTitle">Message preview</h3>
+              <p class="save-status" id="save-status" role="status"></p>
               <p class="draft-lead" data-i18n="ui.enquiry.previewLead">This is the message that would be sent. Nothing has been sent yet.</p>
               <pre id="draft-text" class="draft-text"></pre>
               <div class="draft-demo" id="draft-demo" hidden>
@@ -668,6 +677,7 @@
     </a>
 
     <script src="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/js/glightbox.min.js" defer></script>
+    <script src="assets/js/backend.js" defer></script>
     <script src="assets/js/main.js" defer></script>
   </body>
 </html>
