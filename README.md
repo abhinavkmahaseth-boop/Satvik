@@ -1,100 +1,98 @@
 # Satvik Foods and Catering Services — Demo Website
 
-A mobile-first, plain static HTML + CSS + vanilla JavaScript marketing website for **Satvik Foods and Catering Services**, a pure-vegetarian catering business in Nere–Panvel, Navi Mumbai.
+A mobile-first, plain static HTML + CSS + vanilla JavaScript website for **Satvik Foods and Catering Services**, a pure-vegetarian caterer in Nere–Panvel, Navi Mumbai.
 
-No frameworks, no Node server, and no build step are required — it runs directly from the repository root on **GitHub Pages**.
+No framework, no server and no build step. It runs straight from the repository root on **GitHub Pages** at `https://abhinavkmahaseth-boop.github.io/Satvik/`.
+
+> **This is a demo build.** Menus, prices, reviews and FAQ answers are samples, and the contact details in `SITE_CONFIG` are placeholders. While demo mode is on, visitors never see or reach the placeholder phone, WhatsApp, email or social accounts. See [Going live](#5-going-live).
 
 ---
 
-## Project Files
+## Design
+
+One identity, built from three explored themes:
+
+| Part of the site | Theme | What it contributes |
+| --- | --- | --- |
+| Brand, first screen, occasions, links page | **Panvel Pangat** | Warm ivory paper, vermilion headings, a marigold motif and a thin Paithani-inspired border |
+| Wedding feature, photography | **The Wedding Table** | Full-width copper-buffet photo with a deep burgundy fade and ivory type |
+| Packages and planner | **Satvik Menu Studio** | A clear occasion → guests → package → extras → estimate → enquiry flow |
+
+The visitor journey: **occasion → guest count → package → optional extras → sample estimate → enquiry → message preview**. One shared selection state connects the occasion rows, the wedding button, the package cards, the planner and the enquiry form.
+
+## Project files
 
 ```text
 /
-├── .nojekyll               # Serves static assets cleanly on GitHub Pages
-├── index.html              # Main single-page catering website
-├── links.html              # Instagram / Facebook "link in bio" page
-├── robots.txt              # Search engine crawling rules
-├── sitemap.xml             # XML sitemap for Google Search Console
-├── README.md               # This customisation & deployment guide
+├── .nojekyll
+├── index.html               # Main page
+├── links.html               # Instagram / Facebook "link in bio" page
+├── robots.txt, sitemap.xml
 └── assets/
-    ├── css/
-    │   └── style.css       # Brand colours, responsive layout & animations
-    ├── js/
-    │   └── main.js         # Single SITE_CONFIG object + all interactive behaviour
-    └── images/             # Optimised WebP food photos + 1200x630 og-image.jpg
+    ├── css/style.css        # Palette and type in :root, all layout, print sheet
+    ├── js/main.js           # SITE_CONFIG (content, translations, rates) + behaviour
+    └── images/
+        ├── icons.svg        # Original line icons (occasions + interface), one sprite
+        ├── ornaments/       # marigold.svg, paithani-border.svg (+ light variant)
+        └── *.webp, og-image.jpg
 ```
 
----
-
-## 1. How to Change the Sample Business Data & Languages
-
-The site supports **3 languages — English (`en`), Hindi (`hi`), and Marathi (`mr`)** across both `index.html` and `links.html`. Visitors can switch languages from the header or link-in-bio page, their preference is saved in `localStorage`, and you can also share direct language links for Instagram/Facebook ads (e.g. `?lang=mr` or `?lang=hi`).
-
-All business details and translations live in **one object (`SITE_CONFIG`)** at the very top of `assets/js/main.js`.
-
-Open `assets/js/main.js` and edit:
-
-- **Default Language:** `SITE_CONFIG.defaultLanguage` (`'en'`, `'hi'`, or `'mr'`)
-- **Phone & WhatsApp:** `SITE_CONFIG.contact`
-  - `phoneDisplay`: e.g. `"+91 98200 12345"`
-  - `phoneRaw`: e.g. `"+919820012345"`
-  - `whatsappNumber`: digits only with country code (`"919820012345"`)
-- **Email, FSSAI & Maps:** `email`, `fssai`, `mapsLink`, `mapsEmbedUrl`
-- **Social Links:** `SITE_CONFIG.social` (`instagramUrl`, `facebookUrl`)
-- **Text, Services, Menu Packages & Reviews (EN / HI / MR):** edit `SITE_CONFIG.translations.en`, `SITE_CONFIG.translations.hi`, and `SITE_CONFIG.translations.mr`
-
-Changes in `SITE_CONFIG` automatically update both `index.html` and `links.html`, all localized WhatsApp enquiry messages, and the `FoodEstablishment` JSON-LD structured data.
-
-> **Tip:** If you move to a custom domain later, update the `<link rel="canonical">`, `og:url`, `og:image`, `twitter:image`, JSON-LD block, `robots.txt`, and `sitemap.xml` URLs accordingly.
+Only one optional CDN script is used: **GLightbox** for the gallery. If it fails to load, each photo still opens directly. Fonts come from Google Fonts with system fallbacks.
 
 ---
 
-## 2. How to Change Brand Colours & Fonts
+## 1. Content, rates and languages (`SITE_CONFIG` in `assets/js/main.js`)
 
-Open `assets/css/style.css` and edit the `:root` variables at the top of the file:
+Everything a visitor reads comes from `SITE_CONFIG`:
+
+| Key | What it controls |
+| --- | --- |
+| `demo.enabled` | Demo safeguards (see section 5) |
+| `verified.reviews`, `verified.faq` | Set to `true` only when real reviews / real FAQ answers are in place |
+| `contact`, `social` | Business details (shown only when the site is live) |
+| `images` | `heroThali` (first screen), `wedding` (wedding feature), `about`, `gallery[]` |
+| `galleryFeatured` | Which gallery photos the curated grid shows, by index |
+| `occasions` | Event types, in display order, with their icon id from `icons.svg` |
+| `diets` | Dietary preferences. These never change the price |
+| `guestLimits` | Calculator range (50–1,000) and the custom-enquiry limit (5,000) |
+| `packageMeta` | Per-plate rate of each package (`amount`) and which one is `suggested` |
+| `estimatorAddons` | Optional extras and their per-plate amounts |
+| `translations.en / hi / mr` | All copy. New redesign copy is under `translations.<lang>.ui` |
+
+The estimate is always **guests × (package rate + sum of ticked extras)**. It has no taxes, fees or discounts, and is labelled as a sample. Extras are added only when the visitor ticks them; choosing "Jain" as a dietary preference never adds the paid Jain counter.
+
+**Languages:** English, हिंदी and मराठी on both pages. Visitors switch from the header, the menu drawer or the links page, and the choice is remembered. Direct links work too: `?lang=en`, `?lang=hi`, `?lang=mr`. When you add or change copy, update all three languages.
+
+## 2. Colours and fonts (`assets/css/style.css`)
 
 ```css
 :root {
-  --color-saffron: #E8871E;     /* Primary accent */
-  --color-saffron-dark: #CC7212;
-  --color-green: #2E5E3A;       /* Secondary brand colour */
-  --color-green-dark: #22482C;
-  --color-cream: #FFF8EE;       /* Page background */
-  --color-charcoal: #2B2B2B;    /* Main body text */
+  --paper: #fff7e7;      /* warm ivory page */
+  --ink: #30221d;        /* body copy */
+  --vermilion: #a32f20;  /* headings and actions */
+  --burgundy: #501727;   /* wedding feature, footer */
+  --brass: #bf873c;      /* rules and ornaments only, never text */
 }
 ```
 
-If you change `--color-green`, `--color-sand`, or `--color-cream`, also update the three curved `<svg>` wave `fill="..."` hex codes in `index.html` so section transitions stay seamless.
+Headings use Playfair Display (English) and Noto Serif Devanagari (Hindi/Marathi); body text uses Poppins. Measured contrast: body 14.4:1, vermilion on ivory 6.6:1, ivory on burgundy 12.4:1. Keep text pairs at 4.5:1 or above if you change colours. The ornament SVGs in `assets/images/ornaments/` carry their own colours; edit them if the palette changes.
 
----
+## 3. Photos
 
-## 3. How to Swap Images
+Replace files in `assets/images/` (keep the names) or point `SITE_CONFIG.images` at new files, and keep `width`/`height` accurate. The first-screen thali is cropped in CSS (`.hero-photo img`) and the wedding photo uses `object-position` in `.wedding-photo`; adjust those if a new photo's subject sits elsewhere. Replace `og-image.jpg` (1200×630) for social previews.
 
-1. **Replace local files (recommended):** Save your real photos into `assets/images/` using the same filenames (e.g. `hero-catering.webp`, `about-thali.webp`, `gallery-01-buffet.webp` … `gallery-09-royal-biryani.webp`, and `og-image.jpg` for social previews), or add new files and update their paths in `SITE_CONFIG.images` inside `assets/js/main.js`.
-2. **Or use external URLs:** Replace any `src` in `SITE_CONFIG.images` with an external HTTPS image URL.
-3. Update `og:image` and `twitter:image` in `index.html` and `links.html` if you replace `assets/images/og-image.jpg`.
+## 4. Analytics
 
----
+Not included in this build. If the owner decides to use analytics later, add the provider's snippet to both pages and mention it in a privacy note.
 
-## 4. How to Enable Analytics (Optional)
+## 5. Going live
 
-Both `index.html` and `links.html` contain commented-out placeholders inside `<head>` for:
+1. Enter the real `contact` (phone, WhatsApp number as `91XXXXXXXXXX`, email, FSSAI number) and `social` links.
+2. Set `SITE_CONFIG.demo.enabled = false`. The WhatsApp button in the message preview, the contact details, the links-page buttons and the business structured data then switch on automatically. This happens only if the WhatsApp number is a valid Indian mobile number and not the sample one.
+3. Replace the sample reviews with real ones (with permission) and set `verified.reviews = true`. Until then, reviews stay hidden on the live site.
+4. Check the FAQ answers and package menus against the actual business, then set `verified.faq = true`.
+5. Remove `<meta name="robots" content="noindex, nofollow" />` from `index.html` and `links.html`.
 
-- **Google Analytics 4 (GA4)**
-- **Meta Pixel** (for Instagram/Facebook ads)
-- **Microsoft Clarity**
+## 6. Publishing on GitHub Pages
 
-Uncomment the blocks you want to use and replace the placeholder IDs (`G-XXXXXXXXXX`, `YOUR_META_PIXEL_ID`, `YOUR_CLARITY_PROJECT_ID`) with your real IDs.
-
----
-
-## 5. How to Publish on GitHub Pages
-
-1. Create a new public repository on GitHub (for example, `satvik-catering`).
-2. Upload all files from the repository root (`index.html`, `links.html`, `robots.txt`, `sitemap.xml`, `README.md`, and the `assets/` folder).
-3. Go to your repository on GitHub and click **Settings** → **Pages** (in the left sidebar).
-4. Under **Build and deployment**:
-   - **Source:** `Deploy from a branch`
-   - **Branch:** select `main` and folder `/ (root)`, then click **Save**.
-5. Wait 1–2 minutes and open the live URL shown at the top of the Pages settings (`https://<your-username>.github.io/<repo-name>/`).
-6. Use `https://<your-username>.github.io/<repo-name>/links.html` directly in your Instagram and Facebook bio.
+Settings → Pages → Source: *Deploy from a branch* → choose the branch and `/ (root)` → Save. The site appears at `https://abhinavkmahaseth-boop.github.io/Satvik/`, and the links page at `…/Satvik/links.html`.

@@ -13,11 +13,38 @@ const SITE_CONFIG = {
   defaultLanguage: 'en',
   supportedLanguages: ['en', 'hi', 'mr'],
 
+  /**
+   * DEMO MODE
+   * While `enabled` is true the site treats every contact detail below as SAMPLE data:
+   *  - no link ever points to the sample phone, WhatsApp, email or social accounts;
+   *  - enquiries are shown as a local message preview instead of opening WhatsApp;
+   *  - sample reviews and FAQ answers are labelled, and structured data omits unverified facts.
+   * To go live: enter the real details in `contact` and `social`, then set `enabled: false`.
+   * The WhatsApp flow switches on only when `contact.whatsappNumber` is a valid Indian
+   * mobile number (91 followed by 10 digits starting 6–9) that is not the sample number.
+   */
+  demo: {
+    enabled: true,
+    sampleWhatsappNumbers: ['919000000000'],
+  },
+
+  /**
+   * Set to true only after the owner has supplied real content:
+   *  - reviews: genuine customer reviews (with permission) replace the samples;
+   *  - faq: the FAQ answers describe the business's actual policies.
+   * Sample reviews are never shown on a live site; FAQ structured data is added only when faq is verified.
+   */
+  verified: {
+    reviews: false,
+    faq: false,
+  },
+
   brand: {
     name: 'Satvik Foods and Catering Services',
     copyrightYear: '2026',
   },
 
+  /* SAMPLE contact data — hidden from visitors while demo.enabled is true. */
   contact: {
     phoneDisplay: '+91 90000 00000',
     phoneRaw: '+919000000000',
@@ -47,8 +74,10 @@ const SITE_CONFIG = {
    * or an external image URL. Keep width & height accurate to prevent layout shift.
    */
   images: {
-    hero: { src: 'assets/images/hero-catering.webp', width: 1600, height: 900 },
-    about: { src: 'assets/images/about-thali.webp', width: 1200, height: 900 },
+    heroThali: { src: 'assets/images/about-thali.webp', width: 1200, height: 900 },
+    wedding: { src: 'assets/images/hero-catering.webp', width: 1600, height: 900 },
+    about: { src: 'assets/images/gallery-03-sattvik-leaf.webp', width: 960, height: 720 },
+    /* Gallery photos in SITE_CONFIG.translations.<lang>.gallerySection.items order. */
     gallery: [
       { src: 'assets/images/gallery-01-buffet.webp', width: 960, height: 720 },
       { src: 'assets/images/gallery-02-paneer-biryani.webp', width: 960, height: 720 },
@@ -62,13 +91,32 @@ const SITE_CONFIG = {
     ],
   },
 
-  whyIcons: ['leaf', 'shield-check', 'clock', 'sliders-horizontal'],
-  serviceIcons: ['sparkles', 'briefcase', 'cake', 'flame', 'utensils-crossed', 'sprout'],
-  packageMeta: [
-    { key: 'silver', price: '₹250', amount: 250, popular: false },
-    { key: 'gold', price: '₹350', amount: 350, popular: true },
-    { key: 'platinum', price: '₹500', amount: 500, popular: false },
+  /* Which gallery photos the curated grid shows, by index (gallery-05 repeats the hero thali). */
+  galleryFeatured: [0, 2, 1, 3, 5, 7],
+
+  /**
+   * Occasions (event types). Order = display order. `icon` is a symbol id in
+   * assets/images/icons.svg. Copy lives in translations.<lang>.ui.occasions.items.
+   */
+  occasions: [
+    { key: 'wedding', icon: 'i-mandap' },
+    { key: 'pooja', icon: 'i-diya' },
+    { key: 'family', icon: 'i-thali' },
+    { key: 'corporate', icon: 'i-tiffin' },
+    { key: 'bulk', icon: 'i-handi' },
   ],
+  /* Dietary preferences are separate from event types and never change the price. */
+  diets: ['none', 'jain', 'noOnionGarlic'],
+
+  /* Guest limits: the calculator quotes 50–1,000; custom enquiries accept up to 5,000. */
+  guestLimits: { min: 50, estimateMax: 1000, enquiryMax: 5000, defaultGuests: 150 },
+  packageMeta: [
+    /* SAMPLE per-plate rates. `suggested` marks the package highlighted by default. */
+    { key: 'silver', price: '₹250', amount: 250, suggested: false },
+    { key: 'gold', price: '₹350', amount: 350, suggested: true },
+    { key: 'platinum', price: '₹500', amount: 500, suggested: false },
+  ],
+  /* SAMPLE optional extras, charged per plate only when the visitor ticks them. */
   estimatorAddons: [
     { key: 'jain', amount: 30 },
     { key: 'liveCounter', amount: 60 },
@@ -83,6 +131,218 @@ const SITE_CONFIG = {
     /* ========================= ENGLISH ========================= */
     en: {
       locale: 'en-IN',
+      /* Redesign copy (hero, occasions, wedding, planner, enquiry, demo notices). */
+      ui: {
+        brand: { sub: 'Pure veg · Panvel' },
+        nav: {
+          home: 'Satvik — home',
+          occasions: 'Occasions',
+          weddings: 'Weddings',
+          menu: 'Packages',
+          plan: 'Plan',
+          gallery: 'Gallery',
+          faq: 'FAQ',
+          contact: 'Contact',
+          planCta: 'Plan my menu',
+          enquire: 'Send an enquiry',
+          enquireShort: 'Enquire',
+          openMenu: 'Open menu',
+          closeMenu: 'Close menu',
+          menuTitle: 'Menu',
+          languageGroup: 'Choose language',
+        },
+        hero: {
+          eyebrow: 'Pure vegetarian catering in Nere–Panvel and Navi Mumbai',
+          title: 'A feast for every occasion.',
+          lead: 'From a family pooja to a wedding buffet or office lunch, plan a meal for your guests.',
+          primary: 'Plan my menu',
+          secondary: 'Explore packages',
+          imgAlt: 'Brass thali with phulka, dal, paneer sabzi, raita and kheer',
+        },
+        occasions: {
+          kicker: 'Occasions',
+          title: 'What are you celebrating?',
+          lead: 'Choose an occasion to start your plan. You can change it at any time.',
+          planFor: 'Plan a menu for {occasion}',
+          items: {
+            wedding: { title: 'Weddings & receptions', desc: 'Buffets and live counters for the wedding feast.' },
+            pooja: { title: 'Poojas & religious events', desc: 'Sattvik prasad meals and banana-leaf dining.' },
+            family: { title: 'Family celebrations', desc: 'Birthdays, anniversaries and get-togethers at home or in a hall.' },
+            corporate: { title: 'Office & corporate meals', desc: 'Office lunches, meetings and monthly meal plans.' },
+            bulk: { title: 'Bulk & party orders', desc: 'Hot food in trays for society halls and house parties.' },
+            other: { title: 'Another occasion', desc: '' },
+          },
+          dietTitle: 'Jain or no onion, no garlic',
+          dietLead:
+            'A dietary preference, not an event type, so it goes with any occasion. Choosing it adds nothing to the price; a dedicated counter is a separate optional extra.',
+          planWith: 'Plan with: {diet}',
+        },
+        diets: {
+          none: 'Standard pure veg',
+          jain: 'Jain',
+          noOnionGarlic: 'No onion, no garlic',
+        },
+        wedding: {
+          kicker: 'Weddings & receptions',
+          title1: 'Your wedding,',
+          title2: 'beautifully served.',
+          lead: 'Buffets, live counters and a menu shaped around both families. Start with your guest count and build the rest from there.',
+          cta: 'Plan my wedding menu',
+          imgAlt: 'Wedding buffet with polished copper serving vessels and marigold garlands',
+        },
+        packages: {
+          kicker: 'Packages',
+          title: 'Three menus, one simple price per plate.',
+          lead: 'Every package can be adapted to Maharashtrian, North Indian or Jain preferences.',
+          suggested: 'Suggested',
+          perPlate: 'per plate',
+          choose: 'Choose {name}',
+          chosen: '{name} chosen',
+          sampleNote: 'Sample menus and indicative prices. Minimum 50 guests.',
+          share: 'Share menu',
+          print: 'Save / print menu',
+          cuisineTitle: 'Looking for a particular style?',
+          tabsLabel: 'Menus by cuisine',
+          spotlightFrom: 'Indicative from',
+          spotlightPlan: 'Use this menu in my enquiry',
+          spotlightAdded: 'Added to your enquiry',
+          shareIntro: 'Satvik Foods and Catering Services — sample pure-veg packages (Nere–Panvel, Navi Mumbai):',
+          shareFooter: 'Sample menus with indicative prices. Minimum 50 guests.',
+        },
+        planner: {
+          kicker: 'Plan your menu',
+          title: 'Build a sample estimate.',
+          lead: 'Choose an occasion, guests, package and any extras. The estimate updates as you go.',
+          stepOccasion: 'Occasion',
+          stepGuests: 'Guests',
+          stepPackage: 'Package',
+          stepAddons: 'Optional extras, per plate',
+          occasionLabel: 'Occasion',
+          occasionPlaceholder: 'Choose an occasion',
+          dietLabel: 'Dietary preference',
+          guestsLabel: 'Number of guests',
+          decrease: '10 fewer guests',
+          increase: '10 more guests',
+          guestsRange: 'Guests slider',
+          guestsHint: 'Whole guests, from 50 to 1,000.',
+          errEmpty: 'Enter the number of guests.',
+          errWhole: 'Enter a whole number of guests, such as 155.',
+          errMin: 'Estimates start at 50 guests.',
+          errMax: 'Estimates go up to 1,000 guests.',
+          customLink: 'Send a custom enquiry',
+          summaryTitle: 'Your sample estimate',
+          occasion: 'Occasion',
+          guests: 'Guests',
+          package: 'Package',
+          baseRate: 'Base rate',
+          extras: 'Extras',
+          none: 'None',
+          notChosen: 'Not chosen',
+          perPlate: 'Per-plate rate',
+          total: 'Indicative total',
+          perPlateUnit: 'per plate',
+          disclaimer:
+            'Indicative sample estimate: guests × (base rate + selected extras). No taxes, delivery fees or discounts are included. This is not a booking or a final quote.',
+          invalid: 'Enter a whole number of guests from 50 to 1,000 to see an estimate.',
+          continue: 'Continue to enquiry',
+        },
+        about: {
+          kicker: 'Our story',
+          title: 'Cooked the way a family kitchen cooks for a festival.',
+          body: 'Satvik is a pure-vegetarian caterer based in Nere–Panvel, cooking for homes, halls and offices across Panvel and Navi Mumbai. Menus are planned around your guests, from a small pooja to a full wedding buffet.',
+          imgAlt: 'Maharashtrian sattvik meal on a banana leaf with puran poli, modak and varan bhat',
+        },
+        why: { title: 'What we take care of' },
+        gallery: {
+          kicker: 'From the kitchen',
+          title: 'A glimpse of the table',
+          lead: 'Sample photographs. Tap a photo to see it larger.',
+        },
+        reviews: {
+          kicker: 'Guest notes',
+          title: 'What a good meal leaves behind',
+        },
+        enquiry: {
+          kicker: 'Enquiry',
+          title: 'Send us your plan.',
+          lead: 'Check your details, then preview the message before anything is sent.',
+          notBooking: 'An enquiry is not a booking. Availability and the final menu are confirmed only in reply.',
+          guestsLabel: 'Guests',
+          guestsHint: '50 to 5,000 guests. Estimates cover up to 1,000.',
+          notesLabel: 'Notes',
+          notesPlaceholder: 'Venue area, timing, favourite dishes, anything else we should know',
+          estimateTitle: 'Your sample estimate',
+          estimateNone: 'No estimate added. Build one in the planner, or send your enquiry without it.',
+          estimateOutOfRange:
+            'Your guest count is outside the 50–1,000 calculator range, so no estimate will be included. We will reply with a custom quote.',
+          estimateInvalid: 'Your guest count needs fixing before an estimate can be included.',
+          addEstimate: 'Add an estimate in the planner',
+          removeEstimate: 'Remove estimate',
+          editPlan: 'Change in planner',
+          menuInterest: 'Menu of interest',
+          removeMenu: 'Remove menu',
+          preview: 'Preview message',
+          previewTitle: 'Message preview',
+          previewLead: 'This is the message that would be sent. Nothing has been sent yet.',
+          openWa: 'Open WhatsApp to send',
+          copy: 'Copy message',
+          copied: 'Message copied.',
+          copyFailed: 'Copying is not available here. Select the text above to copy it.',
+          edit: 'Edit details',
+          errors: {
+            occasion: 'Choose an occasion.',
+            guests: 'Enter a whole number of guests from 50 to 5,000.',
+            date: 'Choose today or a later date.',
+          },
+          wa: {
+            intro: 'Hello Satvik Foods and Catering Services,\nI would like to enquire about catering:',
+            name: 'Name',
+            phone: 'Phone',
+            occasion: 'Occasion',
+            date: 'Event date',
+            guests: 'Guests',
+            diet: 'Dietary preference',
+            menu: 'Menu of interest',
+            estimate: 'Sample estimate from your website',
+            package: 'Package',
+            extras: 'Extras',
+            rate: 'Per-plate rate',
+            total: 'Indicative total',
+            customQuote: 'Please share a custom quote for this guest count.',
+            notes: 'Notes',
+            closing: 'I understand this is an enquiry, not a confirmed booking.',
+          },
+        },
+        contact: {
+          kicker: 'Contact',
+          title: 'Serving Nere–Panvel and Navi Mumbai',
+          areaLabel: 'Service area',
+          area: 'Nere–Panvel and Navi Mumbai',
+          detailsLabel: 'Phone, WhatsApp and email',
+          mapTitle: 'Map of Nere, Panvel, Navi Mumbai',
+        },
+        demo: {
+          banner: 'Demo website: sample menus, prices and reviews. Messages are previewed but not sent.',
+          sampleReviews: 'Sample reviews for demonstration — not from real customers.',
+          sampleFaq: 'Sample answers for demonstration.',
+          contactHidden: 'Shown here once the business confirms them.',
+          draftTitle: 'Demo website',
+          draftBody:
+            'Sending is switched off because no business WhatsApp number has been confirmed. You can copy the message to see how it works.',
+        },
+        links: {
+          lead: 'Pure vegetarian catering in Nere–Panvel and Navi Mumbai',
+          plan: 'Plan my menu',
+          packages: 'See packages',
+          wedding: 'Wedding menus',
+          enquire: 'Send an enquiry',
+          gallery: 'Photo gallery',
+          maps: 'Nere–Panvel on the map',
+          whatsapp: 'WhatsApp',
+          call: 'Call',
+          site: 'Visit the full website',
+        },
+      },
       pageTitleIndex: 'Satvik Foods & Catering Services | Pure Veg Catering in Panvel',
       pageDescIndex:
         'Pure-vegetarian, home-style catering in Nere–Panvel, Navi Mumbai for weddings, poojas, corporate meals, and family functions. Request a WhatsApp quote today.',
@@ -577,6 +837,218 @@ const SITE_CONFIG = {
     /* ========================= HINDI (हिंदी) ========================= */
     hi: {
       locale: 'hi-IN',
+      /* नए डिज़ाइन की सामग्री */
+      ui: {
+        brand: { sub: 'शुद्ध शाकाहारी · पनवेल' },
+        nav: {
+          home: 'सात्विक — मुखपृष्ठ',
+          occasions: 'अवसर',
+          weddings: 'शादी',
+          menu: 'पैकेज',
+          plan: 'योजना',
+          gallery: 'गैलरी',
+          faq: 'सवाल-जवाब',
+          contact: 'संपर्क',
+          planCta: 'मेरा मेनू बनाएँ',
+          enquire: 'पूछताछ भेजें',
+          enquireShort: 'पूछताछ',
+          openMenu: 'मेनू खोलें',
+          closeMenu: 'मेनू बंद करें',
+          menuTitle: 'मेनू',
+          languageGroup: 'भाषा चुनें',
+        },
+        hero: {
+          eyebrow: 'नेरे–पनवेल और नवी मुंबई में शुद्ध शाकाहारी कैटरिंग',
+          title: 'हर अवसर के लिए एक दावत।',
+          lead: 'घर की पूजा से लेकर शादी के बुफ़े या ऑफ़िस लंच तक, अपने मेहमानों के लिए भोजन की योजना बनाएँ।',
+          primary: 'मेरा मेनू बनाएँ',
+          secondary: 'पैकेज देखें',
+          imgAlt: 'फुलका, दाल, पनीर सब्ज़ी, रायता और खीर के साथ पीतल की थाली',
+        },
+        occasions: {
+          kicker: 'अवसर',
+          title: 'आप क्या मना रहे हैं?',
+          lead: 'योजना शुरू करने के लिए अवसर चुनें। आप इसे कभी भी बदल सकते हैं।',
+          planFor: '{occasion} के लिए मेनू बनाएँ',
+          items: {
+            wedding: { title: 'शादी व रिसेप्शन', desc: 'शादी की दावत के लिए बुफ़े और लाइव काउंटर।' },
+            pooja: { title: 'पूजा व धार्मिक आयोजन', desc: 'सात्विक प्रसाद भोजन और केले के पत्ते पर भोजन।' },
+            family: { title: 'पारिवारिक समारोह', desc: 'घर या हॉल में जन्मदिन, सालगिरह और मिलन समारोह।' },
+            corporate: { title: 'ऑफ़िस व कॉर्पोरेट भोजन', desc: 'ऑफ़िस लंच, मीटिंग और मासिक भोजन योजना।' },
+            bulk: { title: 'बल्क व पार्टी ऑर्डर', desc: 'सोसायटी हॉल और घर की पार्टियों के लिए ट्रे में गरम भोजन।' },
+            other: { title: 'अन्य अवसर', desc: '' },
+          },
+          dietTitle: 'जैन या बिना प्याज़-लहसुन',
+          dietLead:
+            'यह भोजन की पसंद है, आयोजन का प्रकार नहीं, इसलिए किसी भी अवसर के साथ चुनी जा सकती है। इसे चुनने से कीमत नहीं बढ़ती; अलग काउंटर एक वैकल्पिक अतिरिक्त सेवा है।',
+          planWith: 'इसके साथ योजना: {diet}',
+        },
+        diets: {
+          none: 'सामान्य शुद्ध शाकाहारी',
+          jain: 'जैन',
+          noOnionGarlic: 'बिना प्याज़-लहसुन',
+        },
+        wedding: {
+          kicker: 'शादी व रिसेप्शन',
+          title1: 'आपकी शादी,',
+          title2: 'सुंदरता से परोसी गई।',
+          lead: 'बुफ़े, लाइव काउंटर और दोनों परिवारों की पसंद से बना मेनू। मेहमानों की संख्या से शुरुआत करें, बाकी योजना वहीं से आगे बढ़ेगी।',
+          cta: 'मेरी शादी का मेनू बनाएँ',
+          imgAlt: 'तांबे के चमकते बर्तनों और गेंदे की मालाओं से सजा शादी का बुफ़े',
+        },
+        packages: {
+          kicker: 'पैकेज',
+          title: 'तीन मेनू, प्रति प्लेट एक सीधी कीमत।',
+          lead: 'हर पैकेज को महाराष्ट्रीयन, उत्तर भारतीय या जैन पसंद के अनुसार बदला जा सकता है।',
+          suggested: 'सुझाया गया',
+          perPlate: 'प्रति प्लेट',
+          choose: '{name} चुनें',
+          chosen: '{name} चुना गया',
+          sampleNote: 'सैंपल मेनू और अनुमानित कीमतें। कम से कम 50 मेहमान।',
+          share: 'मेनू शेयर करें',
+          print: 'मेनू सेव / प्रिंट करें',
+          cuisineTitle: 'कोई खास शैली चाहिए?',
+          tabsLabel: 'व्यंजन शैली के अनुसार मेनू',
+          spotlightFrom: 'अनुमानित शुरुआत',
+          spotlightPlan: 'यह मेनू मेरी पूछताछ में जोड़ें',
+          spotlightAdded: 'आपकी पूछताछ में जोड़ा गया',
+          shareIntro: 'सात्विक फ़ूड्स एंड कैटरिंग सर्विसेज़ — सैंपल शुद्ध शाकाहारी पैकेज (नेरे–पनवेल, नवी मुंबई):',
+          shareFooter: 'सैंपल मेनू और अनुमानित कीमतें। कम से कम 50 मेहमान।',
+        },
+        planner: {
+          kicker: 'अपना मेनू बनाएँ',
+          title: 'एक सैंपल अनुमान तैयार करें।',
+          lead: 'अवसर, मेहमान, पैकेज और अतिरिक्त सेवाएँ चुनें। अनुमान साथ-साथ बदलता रहेगा।',
+          stepOccasion: 'अवसर',
+          stepGuests: 'मेहमान',
+          stepPackage: 'पैकेज',
+          stepAddons: 'वैकल्पिक अतिरिक्त सेवाएँ, प्रति प्लेट',
+          occasionLabel: 'अवसर',
+          occasionPlaceholder: 'अवसर चुनें',
+          dietLabel: 'भोजन की पसंद',
+          guestsLabel: 'मेहमानों की संख्या',
+          decrease: '10 मेहमान कम',
+          increase: '10 मेहमान ज़्यादा',
+          guestsRange: 'मेहमानों का स्लाइडर',
+          guestsHint: 'पूरी संख्या, 50 से 1,000 मेहमान।',
+          errEmpty: 'मेहमानों की संख्या लिखें।',
+          errWhole: 'मेहमानों की पूरी संख्या लिखें, जैसे 155।',
+          errMin: 'अनुमान 50 मेहमानों से शुरू होता है।',
+          errMax: 'अनुमान 1,000 मेहमानों तक है।',
+          customLink: 'अलग पूछताछ भेजें',
+          summaryTitle: 'आपका सैंपल अनुमान',
+          occasion: 'अवसर',
+          guests: 'मेहमान',
+          package: 'पैकेज',
+          baseRate: 'मूल दर',
+          extras: 'अतिरिक्त',
+          none: 'कोई नहीं',
+          notChosen: 'नहीं चुना',
+          perPlate: 'प्रति प्लेट दर',
+          total: 'अनुमानित कुल',
+          perPlateUnit: 'प्रति प्लेट',
+          disclaimer:
+            'सैंपल अनुमान: मेहमान × (मूल दर + चुनी गई अतिरिक्त सेवाएँ)। इसमें कोई टैक्स, डिलीवरी शुल्क या छूट शामिल नहीं है। यह बुकिंग या अंतिम कोटेशन नहीं है।',
+          invalid: 'अनुमान देखने के लिए 50 से 1,000 के बीच मेहमानों की पूरी संख्या लिखें।',
+          continue: 'पूछताछ की ओर बढ़ें',
+        },
+        about: {
+          kicker: 'हमारी कहानी',
+          title: 'वैसा ही पकाया, जैसा घर की रसोई त्योहार पर पकाती है।',
+          body: 'सात्विक नेरे–पनवेल का शुद्ध शाकाहारी कैटरर है, जो पनवेल और नवी मुंबई में घरों, हॉल और ऑफ़िसों के लिए भोजन बनाता है। छोटी पूजा से लेकर पूरे शादी के बुफ़े तक, मेनू आपके मेहमानों को ध्यान में रखकर तय होता है।',
+          imgAlt: 'केले के पत्ते पर पूरन पोली, मोदक और वरण भात के साथ महाराष्ट्रीयन सात्विक भोजन',
+        },
+        why: { title: 'हम किन बातों का ध्यान रखते हैं' },
+        gallery: {
+          kicker: 'रसोई से',
+          title: 'हमारी थाली की एक झलक',
+          lead: 'सैंपल तस्वीरें। बड़ा देखने के लिए तस्वीर पर टैप करें।',
+        },
+        reviews: {
+          kicker: 'मेहमानों की बातें',
+          title: 'अच्छा भोजन जो याद छोड़ जाता है',
+        },
+        enquiry: {
+          kicker: 'पूछताछ',
+          title: 'अपनी योजना हमें भेजें।',
+          lead: 'अपनी जानकारी जाँचें, फिर भेजने से पहले संदेश देख लें।',
+          notBooking: 'पूछताछ बुकिंग नहीं है। उपलब्धता और अंतिम मेनू की पुष्टि जवाब में ही होगी।',
+          guestsLabel: 'मेहमान',
+          guestsHint: '50 से 5,000 मेहमान। अनुमान 1,000 तक उपलब्ध है।',
+          notesLabel: 'टिप्पणी',
+          notesPlaceholder: 'स्थान, समय, पसंदीदा व्यंजन, या कुछ और जो हमें जानना चाहिए',
+          estimateTitle: 'आपका सैंपल अनुमान',
+          estimateNone: 'कोई अनुमान नहीं जोड़ा गया। योजना में अनुमान बनाएँ, या उसके बिना पूछताछ भेजें।',
+          estimateOutOfRange:
+            'मेहमानों की संख्या 50–1,000 की सीमा से बाहर है, इसलिए अनुमान शामिल नहीं होगा। हम अलग कोटेशन के साथ जवाब देंगे।',
+          estimateInvalid: 'अनुमान जोड़ने से पहले मेहमानों की संख्या ठीक करें।',
+          addEstimate: 'योजना में अनुमान जोड़ें',
+          removeEstimate: 'अनुमान हटाएँ',
+          editPlan: 'योजना में बदलें',
+          menuInterest: 'पसंद का मेनू',
+          removeMenu: 'मेनू हटाएँ',
+          preview: 'संदेश देखें',
+          previewTitle: 'संदेश का पूर्वावलोकन',
+          previewLead: 'यही संदेश भेजा जाएगा। अभी तक कुछ भी नहीं भेजा गया है।',
+          openWa: 'भेजने के लिए व्हाट्सएप खोलें',
+          copy: 'संदेश कॉपी करें',
+          copied: 'संदेश कॉपी हो गया।',
+          copyFailed: 'यहाँ कॉपी उपलब्ध नहीं है। ऊपर का टेक्स्ट चुनकर कॉपी करें।',
+          edit: 'जानकारी बदलें',
+          errors: {
+            occasion: 'अवसर चुनें।',
+            guests: '50 से 5,000 के बीच मेहमानों की पूरी संख्या लिखें।',
+            date: 'आज या आगे की तारीख चुनें।',
+          },
+          wa: {
+            intro: 'नमस्ते सात्विक फ़ूड्स एंड कैटरिंग सर्विसेज़,\nमुझे कैटरिंग के बारे में जानकारी चाहिए:',
+            name: 'नाम',
+            phone: 'फ़ोन',
+            occasion: 'अवसर',
+            date: 'आयोजन की तारीख',
+            guests: 'मेहमान',
+            diet: 'भोजन की पसंद',
+            menu: 'पसंद का मेनू',
+            estimate: 'आपकी वेबसाइट से सैंपल अनुमान',
+            package: 'पैकेज',
+            extras: 'अतिरिक्त',
+            rate: 'प्रति प्लेट दर',
+            total: 'अनुमानित कुल',
+            customQuote: 'कृपया इतने मेहमानों के लिए अलग कोटेशन भेजें।',
+            notes: 'टिप्पणी',
+            closing: 'मैं समझता/समझती हूँ कि यह पूछताछ है, पक्की बुकिंग नहीं।',
+          },
+        },
+        contact: {
+          kicker: 'संपर्क',
+          title: 'नेरे–पनवेल और नवी मुंबई में सेवा',
+          areaLabel: 'सेवा क्षेत्र',
+          area: 'नेरे–पनवेल और नवी मुंबई',
+          detailsLabel: 'फ़ोन, व्हाट्सएप और ईमेल',
+          mapTitle: 'नेरे, पनवेल, नवी मुंबई का नक्शा',
+        },
+        demo: {
+          banner: 'डेमो वेबसाइट: सैंपल मेनू, कीमतें और समीक्षाएँ। संदेश दिखाए जाते हैं, भेजे नहीं जाते।',
+          sampleReviews: 'डेमो के लिए सैंपल समीक्षाएँ — असली ग्राहकों की नहीं।',
+          sampleFaq: 'डेमो के लिए सैंपल जवाब।',
+          contactHidden: 'व्यवसाय की पुष्टि के बाद यहाँ दिखाए जाएँगे।',
+          draftTitle: 'डेमो वेबसाइट',
+          draftBody:
+            'भेजना बंद है क्योंकि व्यवसाय का व्हाट्सएप नंबर अभी पक्का नहीं है। यह कैसे काम करता है, देखने के लिए आप संदेश कॉपी कर सकते हैं।',
+        },
+        links: {
+          lead: 'नेरे–पनवेल और नवी मुंबई में शुद्ध शाकाहारी कैटरिंग',
+          plan: 'मेरा मेनू बनाएँ',
+          packages: 'पैकेज देखें',
+          wedding: 'शादी के मेनू',
+          enquire: 'पूछताछ भेजें',
+          gallery: 'फ़ोटो गैलरी',
+          maps: 'नक्शे पर नेरे–पनवेल',
+          whatsapp: 'व्हाट्सएप',
+          call: 'कॉल करें',
+          site: 'पूरी वेबसाइट देखें',
+        },
+      },
       pageTitleIndex: 'सात्विक फ़ूड्स एंड कैटरिंग सर्विसेज़ | पनवेल में शुद्ध शाकाहारी कैटरिंग',
       pageDescIndex:
         'नेरे–पनवेल, नवी मुंबई में शादी, पूजा, कॉर्पोरेट भोजन और पारिवारिक समारोहों के लिए शुद्ध शाकाहारी, घर जैसा स्वादिष्ट कैटरिंग। आज ही व्हाट्सएप पर कोटेशन प्राप्त करें।',
@@ -1072,6 +1544,218 @@ const SITE_CONFIG = {
     /* ========================= MARATHI (मराठी) ========================= */
     mr: {
       locale: 'mr-IN',
+      /* नव्या डिझाइनचा मजकूर */
+      ui: {
+        brand: { sub: 'शुद्ध शाकाहारी · पनवेल' },
+        nav: {
+          home: 'सात्विक — मुखपृष्ठ',
+          occasions: 'प्रसंग',
+          weddings: 'लग्न',
+          menu: 'पॅकेजेस',
+          plan: 'नियोजन',
+          gallery: 'गॅलरी',
+          faq: 'प्रश्नोत्तरे',
+          contact: 'संपर्क',
+          planCta: 'माझा मेनू ठरवा',
+          enquire: 'चौकशी पाठवा',
+          enquireShort: 'चौकशी',
+          openMenu: 'मेनू उघडा',
+          closeMenu: 'मेनू बंद करा',
+          menuTitle: 'मेनू',
+          languageGroup: 'भाषा निवडा',
+        },
+        hero: {
+          eyebrow: 'नेरे–पनवेल आणि नवी मुंबईत शुद्ध शाकाहारी केटरिंग',
+          title: 'प्रत्येक प्रसंगासाठी एक मेजवानी.',
+          lead: 'घरच्या पूजेपासून लग्नाच्या बुफेपर्यंत किंवा ऑफिसच्या जेवणापर्यंत, तुमच्या पाहुण्यांसाठी जेवणाचे नियोजन करा.',
+          primary: 'माझा मेनू ठरवा',
+          secondary: 'पॅकेजेस पाहा',
+          imgAlt: 'फुलके, वरण, पनीर भाजी, रायते आणि खीर असलेले पितळी ताट',
+        },
+        occasions: {
+          kicker: 'प्रसंग',
+          title: 'तुम्ही कोणता आनंद साजरा करताय?',
+          lead: 'नियोजन सुरू करण्यासाठी प्रसंग निवडा. तो कधीही बदलता येईल.',
+          planFor: '{occasion} साठी मेनू ठरवा',
+          items: {
+            wedding: { title: 'लग्न व स्वागत समारंभ', desc: 'लग्नाच्या मेजवानीसाठी बुफे आणि लाईव्ह काउंटर्स.' },
+            pooja: { title: 'पूजा व धार्मिक कार्यक्रम', desc: 'सात्विक प्रसाद भोजन आणि केळीच्या पानावरचे जेवण.' },
+            family: { title: 'कौटुंबिक समारंभ', desc: 'घरी किंवा हॉलमध्ये वाढदिवस, लग्नाचे वाढदिवस आणि स्नेहमेळावे.' },
+            corporate: { title: 'ऑफिस व कॉर्पोरेट जेवण', desc: 'ऑफिसचे जेवण, बैठका आणि मासिक जेवण योजना.' },
+            bulk: { title: 'मोठ्या व पार्टी ऑर्डर्स', desc: 'सोसायटी हॉल आणि घरगुती पार्टीसाठी ट्रेमध्ये गरम जेवण.' },
+            other: { title: 'इतर प्रसंग', desc: '' },
+          },
+          dietTitle: 'जैन किंवा बिना कांदा-लसूण',
+          dietLead:
+            'ही जेवणाची आवड आहे, कार्यक्रमाचा प्रकार नाही, त्यामुळे कोणत्याही प्रसंगासोबत निवडता येते. ती निवडल्याने किंमत वाढत नाही; वेगळा काउंटर ही ऐच्छिक अतिरिक्त सेवा आहे.',
+          planWith: 'यासह नियोजन: {diet}',
+        },
+        diets: {
+          none: 'नेहमीचे शुद्ध शाकाहारी',
+          jain: 'जैन',
+          noOnionGarlic: 'बिना कांदा-लसूण',
+        },
+        wedding: {
+          kicker: 'लग्न व स्वागत समारंभ',
+          title1: 'तुमचे लग्न,',
+          title2: 'सुंदरतेने वाढलेले.',
+          lead: 'बुफे, लाईव्ह काउंटर्स आणि दोन्ही कुटुंबांच्या आवडीनुसार ठरलेला मेनू. पाहुण्यांच्या संख्येपासून सुरुवात करा, पुढचे नियोजन तिथूनच होईल.',
+          cta: 'माझ्या लग्नाचा मेनू ठरवा',
+          imgAlt: 'तांब्याची चकचकीत भांडी आणि झेंडूच्या माळांनी सजलेला लग्नाचा बुफे',
+        },
+        packages: {
+          kicker: 'पॅकेजेस',
+          title: 'तीन मेनू, प्रति ताट एक सोपी किंमत.',
+          lead: 'प्रत्येक पॅकेज महाराष्ट्रीयन, उत्तर भारतीय किंवा जैन आवडीनुसार बदलता येते.',
+          suggested: 'सुचवलेले',
+          perPlate: 'प्रति ताट',
+          choose: '{name} निवडा',
+          chosen: '{name} निवडले',
+          sampleNote: 'नमुना मेनू आणि अंदाजे किमती. किमान ५० पाहुणे.',
+          share: 'मेनू शेअर करा',
+          print: 'मेनू सेव्ह / प्रिंट करा',
+          cuisineTitle: 'एखादी खास पद्धत हवी आहे?',
+          tabsLabel: 'पाककृतीनुसार मेनू',
+          spotlightFrom: 'अंदाजे सुरुवात',
+          spotlightPlan: 'हा मेनू माझ्या चौकशीत जोडा',
+          spotlightAdded: 'तुमच्या चौकशीत जोडले',
+          shareIntro: 'सात्विक फूड्स अँड केटरिंग सर्व्हिसेस — नमुना शुद्ध शाकाहारी पॅकेजेस (नेरे–पनवेल, नवी मुंबई):',
+          shareFooter: 'नमुना मेनू आणि अंदाजे किमती. किमान ५० पाहुणे.',
+        },
+        planner: {
+          kicker: 'तुमचा मेनू ठरवा',
+          title: 'नमुना अंदाज तयार करा.',
+          lead: 'प्रसंग, पाहुणे, पॅकेज आणि अतिरिक्त सेवा निवडा. अंदाज लगेच बदलत जाईल.',
+          stepOccasion: 'प्रसंग',
+          stepGuests: 'पाहुणे',
+          stepPackage: 'पॅकेज',
+          stepAddons: 'ऐच्छिक अतिरिक्त सेवा, प्रति ताट',
+          occasionLabel: 'प्रसंग',
+          occasionPlaceholder: 'प्रसंग निवडा',
+          dietLabel: 'जेवणाची आवड',
+          guestsLabel: 'पाहुण्यांची संख्या',
+          decrease: '१० पाहुणे कमी',
+          increase: '१० पाहुणे जास्त',
+          guestsRange: 'पाहुण्यांचा स्लायडर',
+          guestsHint: 'पूर्ण संख्या, ५० ते १,००० पाहुणे.',
+          errEmpty: 'पाहुण्यांची संख्या लिहा.',
+          errWhole: 'पाहुण्यांची पूर्ण संख्या लिहा, उदा. १५५.',
+          errMin: 'अंदाज ५० पाहुण्यांपासून सुरू होतो.',
+          errMax: 'अंदाज १,००० पाहुण्यांपर्यंत आहे.',
+          customLink: 'वेगळी चौकशी पाठवा',
+          summaryTitle: 'तुमचा नमुना अंदाज',
+          occasion: 'प्रसंग',
+          guests: 'पाहुणे',
+          package: 'पॅकेज',
+          baseRate: 'मूळ दर',
+          extras: 'अतिरिक्त',
+          none: 'काहीही नाही',
+          notChosen: 'निवडले नाही',
+          perPlate: 'प्रति ताट दर',
+          total: 'अंदाजे एकूण',
+          perPlateUnit: 'प्रति ताट',
+          disclaimer:
+            'नमुना अंदाज: पाहुणे × (मूळ दर + निवडलेल्या अतिरिक्त सेवा). यात कोणताही कर, वाहतूक शुल्क किंवा सवलत समाविष्ट नाही. हे बुकिंग किंवा अंतिम कोटेशन नाही.',
+          invalid: 'अंदाज पाहण्यासाठी ५० ते १,००० दरम्यान पाहुण्यांची पूर्ण संख्या लिहा.',
+          continue: 'चौकशीकडे पुढे जा',
+        },
+        about: {
+          kicker: 'आमची ओळख',
+          title: 'घरचे स्वयंपाकघर सणाला करते, तसेच शिजवलेले.',
+          body: 'सात्विक हे नेरे–पनवेलमधील शुद्ध शाकाहारी केटरर आहे, जे पनवेल आणि नवी मुंबईतील घरे, हॉल आणि ऑफिसांसाठी जेवण बनवते. लहान पूजेपासून संपूर्ण लग्नाच्या बुफेपर्यंत, मेनू तुमच्या पाहुण्यांचा विचार करून ठरतो.',
+          imgAlt: 'केळीच्या पानावर पुरणपोळी, मोदक आणि वरणभात असलेले महाराष्ट्रीयन सात्विक जेवण',
+        },
+        why: { title: 'आम्ही कशाची काळजी घेतो' },
+        gallery: {
+          kicker: 'स्वयंपाकघरातून',
+          title: 'आमच्या पंगतीची झलक',
+          lead: 'नमुना छायाचित्रे. मोठे पाहण्यासाठी फोटोवर टॅप करा.',
+        },
+        reviews: {
+          kicker: 'पाहुण्यांचे शब्द',
+          title: 'चांगले जेवण जे आठवणीत राहते',
+        },
+        enquiry: {
+          kicker: 'चौकशी',
+          title: 'तुमचे नियोजन आम्हाला पाठवा.',
+          lead: 'तुमची माहिती तपासा, आणि पाठवण्यापूर्वी संदेश पाहून घ्या.',
+          notBooking: 'चौकशी म्हणजे बुकिंग नाही. उपलब्धता आणि अंतिम मेनूची खात्री उत्तरातच केली जाईल.',
+          guestsLabel: 'पाहुणे',
+          guestsHint: '५० ते ५,००० पाहुणे. अंदाज १,००० पर्यंत उपलब्ध.',
+          notesLabel: 'टीप',
+          notesPlaceholder: 'ठिकाण, वेळ, आवडते पदार्थ, किंवा आम्हाला माहीत असावे असे काहीही',
+          estimateTitle: 'तुमचा नमुना अंदाज',
+          estimateNone: 'अंदाज जोडलेला नाही. नियोजनात अंदाज तयार करा, किंवा त्याशिवाय चौकशी पाठवा.',
+          estimateOutOfRange:
+            'पाहुण्यांची संख्या ५०–१,००० या मर्यादेबाहेर आहे, त्यामुळे अंदाज समाविष्ट होणार नाही. आम्ही वेगळ्या कोटेशनसह उत्तर देऊ.',
+          estimateInvalid: 'अंदाज जोडण्यापूर्वी पाहुण्यांची संख्या दुरुस्त करा.',
+          addEstimate: 'नियोजनात अंदाज जोडा',
+          removeEstimate: 'अंदाज काढा',
+          editPlan: 'नियोजनात बदला',
+          menuInterest: 'आवडीचा मेनू',
+          removeMenu: 'मेनू काढा',
+          preview: 'संदेश पाहा',
+          previewTitle: 'संदेशाचे पूर्वावलोकन',
+          previewLead: 'हाच संदेश पाठवला जाईल. अजून काहीही पाठवलेले नाही.',
+          openWa: 'पाठवण्यासाठी व्हॉट्सॲप उघडा',
+          copy: 'संदेश कॉपी करा',
+          copied: 'संदेश कॉपी झाला.',
+          copyFailed: 'येथे कॉपी उपलब्ध नाही. वरचा मजकूर निवडून कॉपी करा.',
+          edit: 'माहिती बदला',
+          errors: {
+            occasion: 'प्रसंग निवडा.',
+            guests: '५० ते ५,००० दरम्यान पाहुण्यांची पूर्ण संख्या लिहा.',
+            date: 'आजची किंवा पुढची तारीख निवडा.',
+          },
+          wa: {
+            intro: 'नमस्कार सात्विक फूड्स अँड केटरिंग सर्व्हिसेस,\nमला केटरिंगबद्दल चौकशी करायची आहे:',
+            name: 'नाव',
+            phone: 'फोन',
+            occasion: 'प्रसंग',
+            date: 'कार्यक्रमाची तारीख',
+            guests: 'पाहुणे',
+            diet: 'जेवणाची आवड',
+            menu: 'आवडीचा मेनू',
+            estimate: 'तुमच्या वेबसाइटवरील नमुना अंदाज',
+            package: 'पॅकेज',
+            extras: 'अतिरिक्त',
+            rate: 'प्रति ताट दर',
+            total: 'अंदाजे एकूण',
+            customQuote: 'कृपया एवढ्या पाहुण्यांसाठी वेगळे कोटेशन पाठवा.',
+            notes: 'टीप',
+            closing: 'ही चौकशी आहे, निश्चित बुकिंग नाही, याची मला कल्पना आहे.',
+          },
+        },
+        contact: {
+          kicker: 'संपर्क',
+          title: 'नेरे–पनवेल आणि नवी मुंबईत सेवा',
+          areaLabel: 'सेवा क्षेत्र',
+          area: 'नेरे–पनवेल आणि नवी मुंबई',
+          detailsLabel: 'फोन, व्हॉट्सॲप आणि ईमेल',
+          mapTitle: 'नेरे, पनवेल, नवी मुंबईचा नकाशा',
+        },
+        demo: {
+          banner: 'डेमो वेबसाइट: नमुना मेनू, किमती आणि अभिप्राय. संदेश दाखवले जातात, पाठवले जात नाहीत.',
+          sampleReviews: 'डेमोसाठी नमुना अभिप्राय — खऱ्या ग्राहकांचे नाहीत.',
+          sampleFaq: 'डेमोसाठी नमुना उत्तरे.',
+          contactHidden: 'व्यवसायाने खात्री केल्यानंतर येथे दिसतील.',
+          draftTitle: 'डेमो वेबसाइट',
+          draftBody:
+            'पाठवणे बंद आहे कारण व्यवसायाचा व्हॉट्सॲप नंबर अजून निश्चित नाही. हे कसे चालते ते पाहण्यासाठी तुम्ही संदेश कॉपी करू शकता.',
+        },
+        links: {
+          lead: 'नेरे–पनवेल आणि नवी मुंबईत शुद्ध शाकाहारी केटरिंग',
+          plan: 'माझा मेनू ठरवा',
+          packages: 'पॅकेजेस पाहा',
+          wedding: 'लग्नाचे मेनू',
+          enquire: 'चौकशी पाठवा',
+          gallery: 'फोटो गॅलरी',
+          maps: 'नकाशावर नेरे–पनवेल',
+          whatsapp: 'व्हॉट्सॲप',
+          call: 'कॉल करा',
+          site: 'संपूर्ण वेबसाइट पाहा',
+        },
+      },
       pageTitleIndex: 'सात्विक फूड्स अँड केटरिंग सर्व्हिसेस | पनवेलमधील शुद्ध शाकाहारी केटरिंग',
       pageDescIndex:
         'नेरे–पनवेल, नवी मुंबई येथे लग्न, पूजा, कॉर्पोरेट जेवण व कौटुंबिक समारंभांसाठी शुद्ध शाकाहारी, घरगुती चवीचे केटरिंग. आजच व्हॉट्सॲपवर कोटेशन मिळवा.',
@@ -1569,38 +2253,52 @@ const SITE_CONFIG = {
 (function initSatvikSite() {
   'use strict';
 
+  /* ------------------------------------------------------------------------
+     Constants & shared state
+     ------------------------------------------------------------------------ */
   const STORAGE_KEY = 'satvik_lang';
+  const ICONS = 'assets/images/icons.svg';
+  const LIMITS = SITE_CONFIG.guestLimits;
   const prefersReducedMotion =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CUISINE_KEYS = ['maharashtrian', 'northIndian', 'jain', 'pooja'];
 
   let currentLang = SITE_CONFIG.defaultLanguage;
-  let activeCuisine = 'all';
-  let estimatorState = {
-    pkgIndex: 1, // Gold (Most Popular) default
-    guests: 150,
-    addons: new Set(),
-  };
-  let swiperInstance = null;
+  let activeCuisine = CUISINE_KEYS[0];
   let lightboxInstance = null;
-  let hasInitialBooted = false;
+  let draftOpen = false;
+  let lastDraftText = '';
 
+  const suggestedPkg = SITE_CONFIG.packageMeta.find((p) => p.suggested) || SITE_CONFIG.packageMeta[0];
+
+  /**
+   * One selection state shared by the occasion rows, packages, planner and enquiry.
+   * Everything is stored by stable keys, so switching language redraws labels
+   * without losing a choice.
+   */
+  const estimatorState = {
+    occasion: '', // a key from SITE_CONFIG.occasions, 'other', or ''
+    diet: 'none', // a key from SITE_CONFIG.diets
+    guestsRaw: String(LIMITS.defaultGuests), // exactly what the visitor typed
+    pkgKey: suggestedPkg.key,
+    addons: new Set(), // keys from SITE_CONFIG.estimatorAddons, only ever added by an explicit tick
+    includeEstimate: false, // set by "Continue to enquiry"
+    menuInterest: '', // a cuisine spotlight key, set only by its own button
+  };
+
+  /* ------------------------------------------------------------------------
+     Helpers
+     ------------------------------------------------------------------------ */
   function getTranslation(lang) {
-    return SITE_CONFIG.translations[lang] || SITE_CONFIG.translations[SITE_CONFIG.defaultLanguage];
+    return SITE_CONFIG.translations[lang || currentLang] || SITE_CONFIG.translations[SITE_CONFIG.defaultLanguage];
   }
 
   function resolveKey(obj, path) {
     return path.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : null), obj);
   }
 
-  function buildWhatsAppUrl(message) {
-    const cleanNum = String(SITE_CONFIG.contact.whatsappNumber).replace(/[^\d]/g, '');
-    const t = getTranslation(currentLang);
-    const encoded = encodeURIComponent(message || t.whatsappGreeting);
-    return `https://wa.me/${cleanNum}?text=${encoded}`;
-  }
-
   function escapeHtml(str) {
-    return String(str)
+    return String(str == null ? '' : str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
@@ -1608,33 +2306,121 @@ const SITE_CONFIG = {
       .replace(/'/g, '&#39;');
   }
 
-  function refreshIcons() {
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
+  function fill(template, values) {
+    return String(template).replace(/\{(\w+)\}/g, (m, key) => (key in values ? values[key] : m));
+  }
+
+  function icon(id, cls) {
+    return `<svg class="${cls || 'icon'}" aria-hidden="true" focusable="false"><use href="${ICONS}#${id}"></use></svg>`;
+  }
+
+  /** Indian rupee formatting with Indian digit grouping, e.g. ₹6,50,000. */
+  function formatInr(amount) {
+    try {
+      return `₹${Number(amount).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+    } catch (_) {
+      return `₹${amount}`;
     }
   }
 
+  function formatCount(n) {
+    try {
+      return Number(n).toLocaleString('en-IN');
+    } catch (_) {
+      return String(n);
+    }
+  }
+
+  function scrollToId(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  /* ------------------------------------------------------------------------
+     Demo safeguards
+     ------------------------------------------------------------------------ */
+  function whatsappDigits() {
+    return String(SITE_CONFIG.contact.whatsappNumber || '').replace(/\D/g, '');
+  }
+
+  /** True only when the owner has turned demo mode off and supplied a valid, non-sample number. */
+  function isLive() {
+    const digits = whatsappDigits();
+    const samples = (SITE_CONFIG.demo && SITE_CONFIG.demo.sampleWhatsappNumbers) || [];
+    return (
+      !(SITE_CONFIG.demo && SITE_CONFIG.demo.enabled) &&
+      /^91[6-9]\d{9}$/.test(digits) &&
+      !samples.includes(digits)
+    );
+  }
+
+  /** Returns a wa.me link, or null while the site is in demo mode. */
+  function buildWhatsAppUrl(message) {
+    if (!isLive()) return null;
+    return `https://wa.me/${whatsappDigits()}?text=${encodeURIComponent(message || getTranslation().whatsappGreeting)}`;
+  }
+
+  /* ------------------------------------------------------------------------
+     Guests & estimate (one calculation for the whole site)
+     ------------------------------------------------------------------------ */
+  function parseGuests(raw, max) {
+    const s = String(raw == null ? '' : raw).trim();
+    if (!s) return { ok: false, code: 'empty' };
+    if (!/^-?\d+(\.\d+)?$/.test(s)) return { ok: false, code: 'whole' };
+    const n = Number(s);
+    if (!Number.isInteger(n)) return { ok: false, code: 'whole' };
+    if (n < LIMITS.min) return { ok: false, code: 'min', value: n };
+    if (n > max) return { ok: false, code: 'max', value: n };
+    return { ok: true, value: n };
+  }
+
+  /** guests × (base rate + sum of selected per-plate extras); null when inputs are not valid. */
+  function computeEstimate() {
+    const g = parseGuests(estimatorState.guestsRaw, LIMITS.estimateMax);
+    const pkg = SITE_CONFIG.packageMeta.find((p) => p.key === estimatorState.pkgKey);
+    if (!g.ok || !pkg) return null;
+    const extras = SITE_CONFIG.estimatorAddons.filter((a) => estimatorState.addons.has(a.key));
+    const extrasPerPlate = extras.reduce((sum, a) => sum + a.amount, 0);
+    const perPlate = pkg.amount + extrasPerPlate;
+    return { guests: g.value, pkg, extras, extrasPerPlate, perPlate, total: g.value * perPlate };
+  }
+
+  function packageName(key) {
+    const idx = SITE_CONFIG.packageMeta.findIndex((p) => p.key === key);
+    const pkg = getTranslation().menuSection.packages[idx];
+    return pkg ? pkg.name : key;
+  }
+
+  function occasionLabel(key) {
+    const items = getTranslation().ui.occasions.items;
+    return key && items[key] ? items[key].title : '';
+  }
+
+  function dietLabel(key) {
+    return getTranslation().ui.diets[key] || '';
+  }
+
+  function addonLabel(key) {
+    return getTranslation().estimator.addons[key] || key;
+  }
+
+  /* ------------------------------------------------------------------------
+     Language
+     ------------------------------------------------------------------------ */
   function detectInitialLanguage() {
     const supported = SITE_CONFIG.supportedLanguages;
     try {
-      const params = new URLSearchParams(window.location.search);
-      const urlLang = (params.get('lang') || '').toLowerCase();
-      if (supported.includes(urlLang)) {
-        return urlLang;
-      }
+      const urlLang = (new URLSearchParams(window.location.search).get('lang') || '').toLowerCase();
+      if (supported.includes(urlLang)) return urlLang;
     } catch (_) {
-      // Ignore URLSearchParams issues
+      /* ignore */
     }
-
     try {
       const saved = (localStorage.getItem(STORAGE_KEY) || '').toLowerCase();
-      if (supported.includes(saved)) {
-        return saved;
-      }
+      if (supported.includes(saved)) return saved;
     } catch (_) {
-      // Ignore storage access restrictions
+      /* storage blocked */
     }
-
     return SITE_CONFIG.defaultLanguage;
   }
 
@@ -1642,330 +2428,733 @@ const SITE_CONFIG = {
     try {
       localStorage.setItem(STORAGE_KEY, lang);
     } catch (_) {
-      // Ignore storage errors in private browsing
+      /* storage blocked */
     }
   }
 
-  /**
-   * 1. Hydrate Non-Language-Specific Contact Info & Images
-   */
-  function hydrateStaticContactAndImages() {
-    const { contact, social, images } = SITE_CONFIG;
-    const t = getTranslation(currentLang);
-
-    const textBindings = {
-      'contact.phoneDisplay': contact.phoneDisplay,
-      'contact.email': contact.email,
-      'contact.fssai': contact.fssai,
-      'social.instagramHandle': social.instagramHandle,
-      'social.facebookHandle': social.facebookHandle,
-    };
-
-    document.querySelectorAll('[data-config-text]').forEach((el) => {
-      const key = el.getAttribute('data-config-text');
-      if (key && Object.prototype.hasOwnProperty.call(textBindings, key)) {
-        el.textContent = textBindings[key];
-      }
-    });
-
-    const hrefBindings = {
-      whatsapp: buildWhatsAppUrl(t.whatsappGreeting),
-      phone: `tel:${contact.phoneRaw}`,
-      email: `mailto:${contact.email}`,
-      instagram: social.instagramUrl,
-      facebook: social.facebookUrl,
-      maps: contact.mapsLink,
-    };
-
-    document.querySelectorAll('[data-config-href]').forEach((el) => {
-      const key = el.getAttribute('data-config-href');
-      if (key && hrefBindings[key]) {
-        el.setAttribute('href', hrefBindings[key]);
-      }
-    });
-
-    const heroImg = document.querySelector('[data-config-img="hero"]');
-    if (heroImg && images.hero) {
-      heroImg.setAttribute('src', images.hero.src);
-      heroImg.setAttribute('alt', t.hero.imgAlt);
-      heroImg.setAttribute('width', String(images.hero.width));
-      heroImg.setAttribute('height', String(images.hero.height));
-    }
-
-    const aboutImg = document.querySelector('[data-config-img="about"]');
-    if (aboutImg && images.about) {
-      aboutImg.setAttribute('src', images.about.src);
-      aboutImg.setAttribute('alt', t.about.imgAlt);
-      aboutImg.setAttribute('width', String(images.about.width));
-      aboutImg.setAttribute('height', String(images.about.height));
-    }
-
-    const mapIframe = document.querySelector('[data-config-iframe="maps"]');
-    if (mapIframe && contact.mapsEmbedUrl && !mapIframe.getAttribute('src')) {
-      mapIframe.setAttribute('src', contact.mapsEmbedUrl);
-    }
-  }
-
-  /**
-   * 2. Apply Translations to Static DOM Nodes, Meta Tags & Switcher Buttons
-   */
   function applyStaticTranslations(lang) {
     const t = getTranslation(lang);
     document.documentElement.setAttribute('lang', lang);
 
     const isLinksPage = document.body.getAttribute('data-page') === 'links';
     document.title = isLinksPage ? t.pageTitleLinks : t.pageTitleIndex;
-
     const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute('content', isLinksPage ? t.pageDescLinks : t.pageDescIndex);
-    }
+    if (metaDesc) metaDesc.setAttribute('content', isLinksPage ? t.pageDescLinks : t.pageDescIndex);
 
-    document.querySelectorAll('[data-i18n]').forEach((el) => {
-      const key = el.getAttribute('data-i18n');
-      const val = key ? resolveKey(t, key) : null;
-      if (typeof val === 'string') {
-        el.textContent = val;
-      }
+    const bind = (attr, apply) => {
+      document.querySelectorAll(`[${attr}]`).forEach((el) => {
+        const val = resolveKey(t, el.getAttribute(attr));
+        if (typeof val === 'string') apply(el, val);
+      });
+    };
+    bind('data-i18n', (el, v) => {
+      el.textContent = v;
     });
-
-    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
-      const key = el.getAttribute('data-i18n-placeholder');
-      const val = key ? resolveKey(t, key) : null;
-      if (typeof val === 'string') {
-        el.setAttribute('placeholder', val);
-      }
-    });
+    bind('data-i18n-placeholder', (el, v) => el.setAttribute('placeholder', v));
+    bind('data-i18n-aria', (el, v) => el.setAttribute('aria-label', v));
+    bind('data-i18n-title', (el, v) => el.setAttribute('title', v));
 
     document.querySelectorAll('.lang-btn').forEach((btn) => {
-      const isMatch = btn.getAttribute('data-lang') === lang;
-      btn.classList.toggle('is-active', isMatch);
-      btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
-    });
-
-    // Update Event Type select options while preserving index if user already chose one
-    const eventSelect = document.getElementById('enquiry-event-type');
-    if (eventSelect && Array.isArray(t.enquiry.eventOptions)) {
-      const prevIndex = eventSelect.selectedIndex;
-      eventSelect.innerHTML = [
-        `<option value="">${escapeHtml(t.enquiry.eventPlaceholder)}</option>`,
-        ...t.enquiry.eventOptions.map(
-          (opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`
-        ),
-      ].join('');
-      if (prevIndex > 0 && prevIndex <= t.enquiry.eventOptions.length) {
-        eventSelect.selectedIndex = prevIndex;
-      }
-    }
-
-    // Clear stale validation errors when switching languages
-    document.querySelectorAll('.field-error').forEach((el) => {
-      el.textContent = '';
-    });
-    document.querySelectorAll('.is-invalid').forEach((el) => {
-      el.classList.remove('is-invalid');
-      el.removeAttribute('aria-invalid');
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-lang') === lang ? 'true' : 'false');
     });
   }
 
-  /**
-   * 3. Sync JSON-LD FoodEstablishment Schema
-   */
-  function syncJsonLdSchema() {
-    const schemaScript = document.getElementById('food-establishment-schema');
-    if (!schemaScript) return;
-
+  /* ------------------------------------------------------------------------
+     Contact, images and demo-only / live-only content
+     ------------------------------------------------------------------------ */
+  function hydrateStaticContactAndImages() {
     const { contact, social, images } = SITE_CONFIG;
-    const t = getTranslation(currentLang);
-    const baseUrl =
-      window.location.origin && window.location.origin !== 'null'
-        ? `${window.location.origin}${window.location.pathname.replace(/\/[^/]*$/, '/')}`
-        : 'https://abhinavkmahaseth-boop.github.io/Satvik/';
+    const t = getTranslation();
+    const live = isLive();
 
+    const banner = document.getElementById('demo-notice');
+    if (banner) banner.hidden = live;
+    document.querySelectorAll('[data-live-only]').forEach((el) => {
+      el.hidden = !live;
+    });
+    document.querySelectorAll('[data-demo-only]').forEach((el) => {
+      el.hidden = live;
+    });
+
+    const liveHrefs = {
+      whatsapp: buildWhatsAppUrl(t.whatsappGreeting),
+      phone: `tel:${contact.phoneRaw}`,
+      email: `mailto:${contact.email}`,
+      instagram: social.instagramUrl,
+      facebook: social.facebookUrl,
+    };
+    document.querySelectorAll('[data-live-href]').forEach((el) => {
+      const href = live ? liveHrefs[el.getAttribute('data-live-href')] : null;
+      if (href) {
+        el.setAttribute('href', href);
+        el.hidden = false;
+      } else {
+        el.removeAttribute('href');
+        el.hidden = true;
+      }
+    });
+
+    const liveText = {
+      'contact.phoneDisplay': contact.phoneDisplay,
+      'contact.email': contact.email,
+      'contact.fssai': contact.fssai,
+    };
+    document.querySelectorAll('[data-config-text]').forEach((el) => {
+      el.textContent = live ? liveText[el.getAttribute('data-config-text')] || '' : '';
+    });
+
+    // The area map is not a sample business detail, so it stays in demo mode.
+    document.querySelectorAll('[data-href="maps"]').forEach((el) => el.setAttribute('href', contact.mapsLink));
+    const mapIframe = document.querySelector('[data-config-iframe="maps"]');
+    if (mapIframe && contact.mapsEmbedUrl && !mapIframe.getAttribute('src')) {
+      mapIframe.setAttribute('src', contact.mapsEmbedUrl);
+    }
+
+    const imgAlts = { heroThali: t.ui.hero.imgAlt, wedding: t.ui.wedding.imgAlt, about: t.ui.about.imgAlt };
+    document.querySelectorAll('[data-config-img]').forEach((img) => {
+      const key = img.getAttribute('data-config-img');
+      const meta = images[key];
+      if (!meta) return;
+      if (img.getAttribute('src') !== meta.src) img.setAttribute('src', meta.src);
+      img.setAttribute('width', String(meta.width));
+      img.setAttribute('height', String(meta.height));
+      if (imgAlts[key]) img.setAttribute('alt', imgAlts[key]);
+    });
+
+    const reviews = document.getElementById('reviews');
+    const reviewsVerified = SITE_CONFIG.verified && SITE_CONFIG.verified.reviews;
+    if (reviews) reviews.hidden = live && !reviewsVerified; // sample reviews never appear on a live site
+    const reviewTag = document.getElementById('reviews-sample-tag');
+    if (reviewTag) reviewTag.hidden = !!reviewsVerified;
+    const faqTag = document.getElementById('faq-sample-tag');
+    if (faqTag) faqTag.hidden = !!(SITE_CONFIG.verified && SITE_CONFIG.verified.faq);
+  }
+
+  /** Structured data only describes facts that are visible and verified. */
+  function syncJsonLdSchema() {
+    const script = document.getElementById('food-establishment-schema');
+    if (!script) return;
+    const { contact, social, images } = SITE_CONFIG;
+    const t = getTranslation('en');
+    const baseUrl = 'https://abhinavkmahaseth-boop.github.io/Satvik/';
     const schema = {
       '@context': 'https://schema.org',
       '@type': 'FoodEstablishment',
       name: t.brand.fullName,
-      description: t.brand.heroSubtext,
-      slogan: t.brand.tagline,
-      inLanguage: ['en', 'hi', 'mr'],
-      servesCuisine: [
-        'Indian Vegetarian',
-        'Maharashtrian Pure Veg',
-        'North Indian Pure Veg',
-        'Jain Food',
-      ],
-      priceRange: '₹250 - ₹500',
-      telephone: contact.phoneDisplay,
-      email: contact.email,
-      image: new URL(images.hero.src, baseUrl).href,
+      description: t.ui.hero.eyebrow,
+      servesCuisine: ['Indian Vegetarian', 'Maharashtrian', 'North Indian', 'Jain'],
+      areaServed: ['Nere', 'Panvel', 'Navi Mumbai'],
       url: baseUrl,
-      openingHours: 'Mo-Su 08:00-21:00',
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: contact.streetAddress,
-        addressLocality: contact.city,
-        addressRegion: contact.region,
-        postalCode: contact.postalCode,
-        addressCountry: contact.country,
-      },
-      areaServed: ['Nere', 'Panvel', 'New Panvel', 'Kharghar', 'Kamothe', 'Navi Mumbai'],
-      sameAs: [social.instagramUrl, social.facebookUrl],
+      image: new URL(images.wedding.src, baseUrl).href,
     };
-
-    schemaScript.textContent = JSON.stringify(schema, null, 2);
+    if (isLive()) {
+      Object.assign(schema, {
+        telephone: contact.phoneRaw,
+        email: contact.email,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: contact.streetAddress,
+          addressLocality: contact.city,
+          addressRegion: contact.region,
+          postalCode: contact.postalCode,
+          addressCountry: contact.country,
+        },
+        sameAs: [social.instagramUrl, social.facebookUrl].filter(Boolean),
+      });
+    }
+    script.textContent = JSON.stringify(schema, null, 2);
   }
 
-  /**
-   * 4. Render Config-Driven Sections in Current Language
-   */
-  function aosAttrs(delay) {
-    if (hasInitialBooted || prefersReducedMotion) return '';
-    return ` data-aos="fade-up" data-aos-delay="${delay}"`;
+  function syncFaqSchema(faqItems) {
+    const existing = document.getElementById('faq-schema');
+    const verified = isLive() && SITE_CONFIG.verified && SITE_CONFIG.verified.faq;
+    if (!verified) {
+      if (existing) existing.remove();
+      return;
+    }
+    const script = existing || document.head.appendChild(Object.assign(document.createElement('script'), { id: 'faq-schema', type: 'application/ld+json' }));
+    script.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqItems.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    });
   }
 
-  function renderWhyChooseUs() {
-    const container = document.getElementById('why-grid');
-    if (!container) return;
-    const t = getTranslation(currentLang);
+  /* ------------------------------------------------------------------------
+     Occasions & dietary preferences
+     ------------------------------------------------------------------------ */
+  function renderOccasions() {
+    const list = document.getElementById('occasion-list');
+    if (list) {
+      const oc = getTranslation().ui.occasions;
+      list.innerHTML = SITE_CONFIG.occasions
+        .map(({ key, icon: iconId }) => {
+          const item = oc.items[key];
+          return `
+          <li>
+            <a class="occasion-row" href="#budget-estimator" data-action="plan-occasion" data-occasion="${key}"
+               aria-label="${escapeHtml(fill(oc.planFor, { occasion: item.title }))}">
+              ${icon(iconId, 'occasion-icon')}
+              <span>
+                <span class="occasion-title">${escapeHtml(item.title)}</span>
+                <span class="occasion-desc">${escapeHtml(item.desc)}</span>
+              </span>
+              ${icon('i-arrow', 'occasion-arrow')}
+            </a>
+          </li>`;
+        })
+        .join('');
+    }
 
-    container.innerHTML = t.why.items
-      .map((item, idx) => {
-        const icon = SITE_CONFIG.whyIcons[idx] || 'leaf';
-        return `
-      <article class="why-card"${aosAttrs(idx * 75)}>
-        <div class="icon-badge icon-badge--green" aria-hidden="true">
-          <i data-lucide="${escapeHtml(icon)}"></i>
-        </div>
-        <h3>${escapeHtml(item.title)}</h3>
-        <p>${escapeHtml(item.description)}</p>
-      </article>
-    `;
-      })
+    const dietWrap = document.getElementById('diet-actions');
+    if (dietWrap) {
+      const oc = getTranslation().ui.occasions;
+      dietWrap.innerHTML = SITE_CONFIG.diets
+        .filter((d) => d !== 'none')
+        .map(
+          (d) => `
+          <a class="btn btn--quiet btn--block" href="#budget-estimator" data-action="plan-diet" data-diet="${d}">
+            <span>${escapeHtml(fill(oc.planWith, { diet: dietLabel(d) }))}</span>${icon('i-arrow')}
+          </a>`
+        )
+        .join('');
+    }
+  }
+
+  function renderSelects() {
+    const t = getTranslation();
+    const occasionOptions = [
+      `<option value="">${escapeHtml(t.ui.planner.occasionPlaceholder)}</option>`,
+      ...SITE_CONFIG.occasions.map(({ key }) => `<option value="${key}">${escapeHtml(occasionLabel(key))}</option>`),
+      `<option value="other">${escapeHtml(occasionLabel('other'))}</option>`,
+    ].join('');
+    const dietOptions = SITE_CONFIG.diets
+      .map((d) => `<option value="${d}">${escapeHtml(dietLabel(d))}</option>`)
       .join('');
+
+    ['planner-occasion', 'enquiry-occasion'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = occasionOptions;
+      el.value = estimatorState.occasion;
+    });
+    ['planner-diet', 'enquiry-diet'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = dietOptions;
+      el.value = estimatorState.diet;
+    });
   }
 
-  function renderServices() {
-    const container = document.getElementById('services-grid');
-    if (!container) return;
-    const t = getTranslation(currentLang);
-
-    container.innerHTML = t.servicesSection.items
-      .map((service, idx) => {
-        const icon = SITE_CONFIG.serviceIcons[idx] || 'sparkles';
-        const waUrl = buildWhatsAppUrl(service.whatsappText);
-        return `
-        <article class="service-card"${aosAttrs((idx % 3) * 75)}>
-          <div class="icon-badge icon-badge--saffron" aria-hidden="true">
-            <i data-lucide="${escapeHtml(icon)}"></i>
-          </div>
-          <h3>${escapeHtml(service.title)}</h3>
-          <p>${escapeHtml(service.description)}</p>
-          <a
-            href="${escapeHtml(waUrl)}"
-            class="service-link"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="${escapeHtml(t.cta.enquire)} — ${escapeHtml(service.title)}"
-          >
-            <span>${escapeHtml(t.cta.enquire)}</span>
-            <i data-lucide="arrow-up-right" aria-hidden="true"></i>
-          </a>
-        </article>
-      `;
-      })
-      .join('');
+  function syncSelectValues() {
+    ['planner-occasion', 'enquiry-occasion'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && el.value !== estimatorState.occasion) el.value = estimatorState.occasion;
+    });
+    ['planner-diet', 'enquiry-diet'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && el.value !== estimatorState.diet) el.value = estimatorState.diet;
+    });
   }
 
+  /* ------------------------------------------------------------------------
+     Packages, cuisine tabs & spotlight
+     ------------------------------------------------------------------------ */
   function renderPackages() {
     const container = document.getElementById('packages-grid');
     if (!container) return;
-    const t = getTranslation(currentLang);
+    const t = getTranslation();
+    const pk = t.ui.packages;
 
     container.innerHTML = t.menuSection.packages
       .map((pkg, idx) => {
-        const meta = SITE_CONFIG.packageMeta[idx] || { price: '₹250', popular: false };
-        const waMsg = t.menuSection.whatsappTemplate
-          .replace('{name}', pkg.name)
-          .replace('{price}', meta.price);
-        const waUrl = buildWhatsAppUrl(waMsg);
-        const popularClass = meta.popular ? ' package-card--popular' : '';
-        const popularBadge = meta.popular
-          ? `<span class="package-badge">${escapeHtml(t.menuSection.mostPopular)}</span>`
-          : '';
-        const dishesHtml = pkg.dishes
-          .map(
-            (dish) => `
-          <li>
-            <i data-lucide="check" aria-hidden="true"></i>
-            <span>${escapeHtml(dish)}</span>
-          </li>
-        `
-          )
-          .join('');
-
+        const meta = SITE_CONFIG.packageMeta[idx];
+        if (!meta) return '';
+        const selected = estimatorState.pkgKey === meta.key;
+        const dishes = pkg.dishes.map((d) => `<li>${escapeHtml(d)}</li>`).join('');
         return `
-        <article class="package-card${popularClass}"${aosAttrs(idx * 90)}>
-          <div class="package-header">
-            <div class="package-title-row">
-              <h3>${escapeHtml(pkg.name)}</h3>
-              ${popularBadge}
-            </div>
-            <p class="package-tagline">${escapeHtml(pkg.tagline)}</p>
-            <div class="package-price">
-              <span class="price-amount">${escapeHtml(meta.price)}</span>
-              <span class="price-unit">/ ${escapeHtml(t.menuSection.perPlate)}</span>
-            </div>
+        <article class="pkg${selected ? ' is-selected' : ''}" role="listitem" data-pkg="${meta.key}">
+          <div class="pkg-head">
+            <h3 class="pkg-name">${escapeHtml(pkg.name)}</h3>
+            ${meta.suggested ? `<span class="pkg-tag">${escapeHtml(pk.suggested)}</span>` : ''}
           </div>
-          <ul class="package-list">
-            ${dishesHtml}
-          </ul>
-          <div class="package-footer">
-            <a
-              href="${escapeHtml(waUrl)}"
-              class="btn ${meta.popular ? 'btn--primary' : 'btn--outline-green'} btn--full"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span>${escapeHtml(t.cta.enquireFor)} ${escapeHtml(pkg.name)}</span>
-              <i data-lucide="message-circle" aria-hidden="true"></i>
-            </a>
-          </div>
-        </article>
-      `;
+          <p class="pkg-line">${escapeHtml(pkg.tagline)}</p>
+          <p class="pkg-price"><strong class="num">${formatInr(meta.amount)}</strong><span>${escapeHtml(pk.perPlate)}</span></p>
+          <ul class="pkg-dishes">${dishes}</ul>
+          <button type="button" class="btn btn--quiet btn--block pkg-choose" data-action="choose-package"
+                  data-pkg="${meta.key}" aria-pressed="${selected ? 'true' : 'false'}">
+            ${escapeHtml(fill(selected ? pk.chosen : pk.choose, { name: pkg.name }))}
+          </button>
+        </article>`;
       })
+      .join('');
+  }
+
+  function renderCuisineTabs() {
+    const tabsEl = document.getElementById('cuisine-tabs');
+    if (!tabsEl) return;
+    const ct = getTranslation().cuisineTabs;
+    tabsEl.innerHTML = CUISINE_KEYS.map((key) => {
+      const active = activeCuisine === key;
+      return `<button type="button" role="tab" class="cuisine-tab" id="cuisine-tab-${key}" data-cuisine="${key}"
+        aria-selected="${active}" aria-controls="cuisine-spotlight" tabindex="${active ? '0' : '-1'}">${escapeHtml(ct[key])}</button>`;
+    }).join('');
+  }
+
+  function renderCuisineSpotlight() {
+    const panel = document.getElementById('cuisine-spotlight');
+    if (!panel) return;
+    const t = getTranslation();
+    const spot = t.cuisineTabs.spotlights && t.cuisineTabs.spotlights[activeCuisine];
+    if (!spot) {
+      panel.hidden = true;
+      return;
+    }
+    const added = estimatorState.menuInterest === activeCuisine;
+    panel.setAttribute('aria-labelledby', `cuisine-tab-${activeCuisine}`);
+    panel.innerHTML = `
+      <div class="spotlight">
+        <div>
+          <h4 class="spotlight-title">${escapeHtml(spot.title)}</h4>
+          <p class="spotlight-summary">${escapeHtml(spot.summary)}</p>
+          <p class="spotlight-price">${escapeHtml(t.ui.packages.spotlightFrom)} <strong class="num">${escapeHtml(spot.price)}</strong></p>
+          <button type="button" class="btn btn--quiet btn--sm" data-action="spotlight-interest" data-menu="${activeCuisine}" aria-pressed="${added}">
+            ${added ? icon('i-check', 'icon icon--sm') : ''}<span>${escapeHtml(added ? t.ui.packages.spotlightAdded : t.ui.packages.spotlightPlan)}</span>
+          </button>
+        </div>
+        <ul class="spotlight-dishes">${spot.dishes.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}</ul>
+      </div>`;
+    panel.hidden = false;
+  }
+
+  function spotlightTitle(key) {
+    const spot = getTranslation().cuisineTabs.spotlights[key];
+    return spot ? spot.title : '';
+  }
+
+  /* ------------------------------------------------------------------------
+     Planner
+     ------------------------------------------------------------------------ */
+  function renderEstimator() {
+    const pkgWrap = document.getElementById('estimator-packages');
+    const addonsWrap = document.getElementById('estimator-addons');
+    if (!pkgWrap || !addonsWrap) return;
+    const t = getTranslation();
+
+    pkgWrap.innerHTML = SITE_CONFIG.packageMeta
+      .map((meta) => {
+        const checked = estimatorState.pkgKey === meta.key;
+        return `
+        <label class="choice">
+          <input type="radio" name="pkg" value="${meta.key}"${checked ? ' checked' : ''} />
+          <span class="choice-name">${escapeHtml(packageName(meta.key))}${
+            meta.suggested ? `<span class="choice-meta">${escapeHtml(t.ui.packages.suggested)}</span>` : ''
+          }</span>
+          <span class="choice-price">${formatInr(meta.amount)}</span>
+        </label>`;
+      })
+      .join('');
+
+    addonsWrap.innerHTML = SITE_CONFIG.estimatorAddons
+      .map((addon) => {
+        const checked = estimatorState.addons.has(addon.key);
+        return `
+        <label class="choice">
+          <input type="checkbox" name="addon" value="${addon.key}"${checked ? ' checked' : ''} />
+          <span class="choice-name">${escapeHtml(addonLabel(addon.key))}</span>
+          <span class="choice-price">+${formatInr(addon.amount)}</span>
+        </label>`;
+      })
+      .join('');
+
+    updateEstimatorSummary();
+  }
+
+  function guestErrorMessage(result) {
+    const p = getTranslation().ui.planner;
+    return { empty: p.errEmpty, whole: p.errWhole, min: p.errMin, max: p.errMax }[result.code] || '';
+  }
+
+  /** Keeps every guest control in step with estimatorState.guestsRaw. */
+  function syncGuestInputs(source) {
+    const num = document.getElementById('estimator-guests-input');
+    const range = document.getElementById('estimator-guests-range');
+    const enq = document.getElementById('enquiry-guests');
+    const raw = estimatorState.guestsRaw;
+
+    if (num && source !== num && num.value !== raw) num.value = raw;
+    if (enq && source !== enq && enq.value !== raw) enq.value = raw;
+    if (range && source !== range) {
+      const n = Number(raw);
+      if (raw.trim() !== '' && Number.isFinite(n)) {
+        range.value = String(Math.min(LIMITS.estimateMax, Math.max(LIMITS.min, Math.round(n))));
+      }
+    }
+
+    // Planner validation message (the enquiry field validates on blur / submit).
+    const errEl = document.getElementById('planner-guests-error');
+    const result = parseGuests(raw, LIMITS.estimateMax);
+    if (num) {
+      if (result.ok) num.removeAttribute('aria-invalid');
+      else num.setAttribute('aria-invalid', 'true');
+    }
+    if (errEl) {
+      if (result.ok) {
+        errEl.textContent = '';
+      } else {
+        const custom =
+          result.code === 'min' || result.code === 'max'
+            ? ` <a class="text-link" href="#enquiry">${escapeHtml(getTranslation().ui.planner.customLink)}</a>`
+            : '';
+        errEl.innerHTML = `${escapeHtml(guestErrorMessage(result))}${custom}`;
+      }
+    }
+    const enqErr = document.getElementById('enquiry-guests-error');
+    if (enq && enqErr && enqErr.textContent) validateEnquiryField('guests');
+  }
+
+  function setGuests(raw, source) {
+    estimatorState.guestsRaw = String(raw);
+    syncGuestInputs(source);
+    updateEstimatorSummary();
+  }
+
+  function stepGuests(delta) {
+    const n = Number(estimatorState.guestsRaw);
+    const base = estimatorState.guestsRaw.trim() !== '' && Number.isFinite(n) ? Math.round(n) : LIMITS.min;
+    const next = Math.min(LIMITS.estimateMax, Math.max(LIMITS.min, base + delta));
+    setGuests(String(next), null);
+  }
+
+  function updateEstimatorSummary() {
+    const t = getTranslation();
+    const p = t.ui.planner;
+    const est = computeEstimate();
+    const set = (id, text) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+    const wrap = document.getElementById('estimator-summary');
+    const invalid = document.getElementById('est-invalid');
+    const pkg = SITE_CONFIG.packageMeta.find((m) => m.key === estimatorState.pkgKey);
+
+    set('est-summary-occasion', occasionLabel(estimatorState.occasion) || p.notChosen);
+    set('est-summary-pkg', pkg ? packageName(pkg.key) : p.notChosen);
+    set('est-base-rate', pkg ? formatInr(pkg.amount) : '—');
+
+    const extras = SITE_CONFIG.estimatorAddons.filter((a) => estimatorState.addons.has(a.key));
+    set(
+      'est-extras',
+      extras.length ? extras.map((a) => `${addonLabel(a.key)} +${formatInr(a.amount)}`).join(', ') : p.none
+    );
+
+    if (est) {
+      set('est-guests-count', formatCount(est.guests));
+      set('est-per-plate', `${formatInr(est.perPlate)} ${p.perPlateUnit}`);
+      set('est-total-amount', formatInr(est.total));
+      if (invalid) invalid.hidden = true;
+      if (wrap) wrap.classList.remove('is-estimate-invalid');
+    } else {
+      set('est-guests-count', '—');
+      set('est-per-plate', '—');
+      set('est-total-amount', '—');
+      if (invalid) {
+        invalid.textContent = p.invalid;
+        invalid.hidden = false;
+      }
+      if (wrap) wrap.classList.add('is-estimate-invalid');
+    }
+
+    renderEnquiryEstimate();
+    if (draftOpen) refreshDraft();
+  }
+
+  /* ------------------------------------------------------------------------
+     Enquiry: estimate carry-over, validation and message preview
+     ------------------------------------------------------------------------ */
+  function renderEnquiryEstimate() {
+    const box = document.getElementById('enquiry-estimate');
+    if (!box) return;
+    const t = getTranslation();
+    const e = t.ui.enquiry;
+    const p = t.ui.planner;
+    const parts = [];
+
+    if (estimatorState.includeEstimate) {
+      const est = computeEstimate();
+      if (est) {
+        const extras = est.extras.length
+          ? est.extras.map((a) => `${escapeHtml(addonLabel(a.key))} <span class="nowrap">(+${formatInr(a.amount)})</span>`).join(', ')
+          : escapeHtml(p.none);
+        parts.push(`
+          <h3>${escapeHtml(e.estimateTitle)}</h3>
+          <ul class="estimate-lines">
+            <li>${escapeHtml(p.package)}: <strong>${escapeHtml(packageName(est.pkg.key))}</strong> · ${escapeHtml(p.baseRate)} ${formatInr(est.pkg.amount)}</li>
+            <li>${escapeHtml(p.guests)}: <strong class="num">${formatCount(est.guests)}</strong></li>
+            <li>${escapeHtml(p.extras)}: ${extras}</li>
+            <li>${escapeHtml(p.perPlate)}: <strong class="num">${formatInr(est.perPlate)}</strong></li>
+            <li>${escapeHtml(p.total)}: <strong class="num">${formatInr(est.total)}</strong></li>
+          </ul>`);
+      } else {
+        const enquiryRange = parseGuests(estimatorState.guestsRaw, LIMITS.enquiryMax);
+        const msg = enquiryRange.ok || enquiryRange.code === 'min' ? e.estimateOutOfRange : e.estimateInvalid;
+        parts.push(`<h3>${escapeHtml(e.estimateTitle)}</h3><p class="estimate-warning">${escapeHtml(msg)}</p>`);
+      }
+      parts.push(`
+        <div class="estimate-actions">
+          <a class="link-btn" href="#budget-estimator">${escapeHtml(e.editPlan)}</a>
+          <button type="button" class="link-btn" data-action="remove-estimate">${escapeHtml(e.removeEstimate)}</button>
+        </div>`);
+    } else {
+      parts.push(`<p>${escapeHtml(e.estimateNone)}</p>
+        <div class="estimate-actions"><a class="link-btn" href="#budget-estimator">${escapeHtml(e.addEstimate)}</a></div>`);
+    }
+
+    if (estimatorState.menuInterest) {
+      parts.push(`
+        <p style="margin-top:12px">${escapeHtml(e.menuInterest)}: <strong>${escapeHtml(spotlightTitle(estimatorState.menuInterest))}</strong></p>
+        <div class="estimate-actions"><button type="button" class="link-btn" data-action="remove-menu">${escapeHtml(e.removeMenu)}</button></div>`);
+    }
+    box.innerHTML = parts.join('');
+  }
+
+  function todayIso() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  const enquiryFieldIds = {
+    name: 'enquiry-name',
+    phone: 'enquiry-phone',
+    occasion: 'enquiry-occasion',
+    date: 'enquiry-date',
+    guests: 'enquiry-guests',
+  };
+
+  function setFieldError(input, message) {
+    if (!input) return;
+    const errorEl = document.getElementById(`${input.id}-error`);
+    if (message) {
+      input.setAttribute('aria-invalid', 'true');
+      if (errorEl) errorEl.textContent = message;
+    } else {
+      input.removeAttribute('aria-invalid');
+      if (errorEl) errorEl.textContent = '';
+    }
+  }
+
+  function validateEnquiryField(key) {
+    const input = document.getElementById(enquiryFieldIds[key]);
+    if (!input) return true;
+    const t = getTranslation();
+    const legacy = t.enquiry.errors;
+    const errs = t.ui.enquiry.errors;
+    const val = input.value.trim();
+    let msg = '';
+
+    if (key === 'name' && val.length < 2) msg = legacy.name;
+    if (key === 'phone') {
+      const digits = val.replace(/\D/g, '');
+      const ok =
+        (digits.length === 10 && /^[6-9]/.test(digits)) ||
+        (digits.length === 12 && digits.startsWith('91') && /^[6-9]/.test(digits.slice(2)));
+      if (!ok) msg = legacy.phone;
+    }
+    if (key === 'occasion' && !val) msg = errs.occasion;
+    if (key === 'date') {
+      if (!val) msg = legacy.date;
+      else if (val < todayIso()) msg = errs.date;
+    }
+    if (key === 'guests') {
+      const raw = input.validity && input.validity.badInput ? 'x' : input.value;
+      if (!parseGuests(raw, LIMITS.enquiryMax).ok) msg = errs.guests;
+    }
+    setFieldError(input, msg);
+    return !msg;
+  }
+
+  function buildDraftMessage() {
+    const t = getTranslation();
+    const w = t.ui.enquiry.wa;
+    const p = t.ui.planner;
+    const val = (id) => {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    };
+    const dateVal = val('enquiry-date');
+    let dateText = dateVal;
+    try {
+      if (dateVal) {
+        dateText = new Date(`${dateVal}T00:00:00`).toLocaleDateString(t.locale, {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        });
+      }
+    } catch (_) {
+      dateText = dateVal;
+    }
+
+    const lines = [w.intro, ''];
+    lines.push(`*${w.name}:* ${val('enquiry-name')}`);
+    lines.push(`*${w.phone}:* ${val('enquiry-phone')}`);
+    lines.push(`*${w.occasion}:* ${occasionLabel(estimatorState.occasion)}`);
+    lines.push(`*${w.date}:* ${dateText}`);
+    lines.push(`*${w.guests}:* ${formatCount(Number(estimatorState.guestsRaw))}`);
+    if (estimatorState.diet && estimatorState.diet !== 'none') {
+      lines.push(`*${w.diet}:* ${dietLabel(estimatorState.diet)}`);
+    }
+    if (estimatorState.menuInterest) {
+      lines.push(`*${w.menu}:* ${spotlightTitle(estimatorState.menuInterest)}`);
+    }
+
+    if (estimatorState.includeEstimate) {
+      const est = computeEstimate();
+      lines.push('');
+      if (est) {
+        const extras = est.extras.length
+          ? est.extras.map((a) => `${addonLabel(a.key)} (+${formatInr(a.amount)})`).join(', ')
+          : p.none;
+        lines.push(`*${w.estimate}*`);
+        lines.push(`${w.package}: ${packageName(est.pkg.key)} (${formatInr(est.pkg.amount)} ${p.perPlateUnit})`);
+        lines.push(`${w.extras}: ${extras}`);
+        lines.push(`${w.rate}: ${formatInr(est.perPlate)}`);
+        lines.push(`${w.total}: ${formatInr(est.total)}`);
+      } else {
+        lines.push(w.customQuote);
+      }
+    }
+
+    const notes = val('enquiry-message');
+    if (notes) {
+      lines.push('');
+      lines.push(`*${w.notes}:* ${notes}`);
+    }
+    lines.push('');
+    lines.push(w.closing);
+    return lines.join('\n');
+  }
+
+  function refreshDraft() {
+    const pre = document.getElementById('draft-text');
+    const open = document.getElementById('draft-open');
+    const demoBox = document.getElementById('draft-demo');
+    if (!pre) return;
+    lastDraftText = buildDraftMessage();
+    pre.textContent = lastDraftText;
+    const url = buildWhatsAppUrl(lastDraftText);
+    if (open) {
+      if (url) {
+        open.setAttribute('href', url);
+        open.hidden = false;
+      } else {
+        open.removeAttribute('href');
+        open.hidden = true;
+      }
+    }
+    if (demoBox) demoBox.hidden = !!url;
+  }
+
+  function showDraft() {
+    const form = document.getElementById('enquiry-form');
+    const preview = document.getElementById('enquiry-preview');
+    if (!form || !preview) return;
+    draftOpen = true;
+    refreshDraft();
+    form.hidden = true;
+    preview.hidden = false;
+    const status = document.getElementById('copy-status');
+    if (status) status.textContent = '';
+    preview.focus({ preventScroll: true });
+    preview.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  function hideDraft() {
+    const form = document.getElementById('enquiry-form');
+    const preview = document.getElementById('enquiry-preview');
+    draftOpen = false;
+    if (preview) preview.hidden = true;
+    if (form) {
+      form.hidden = false;
+      const first = document.getElementById('enquiry-name');
+      if (first) first.focus();
+    }
+  }
+
+  function copyDraft() {
+    const status = document.getElementById('copy-status');
+    const e = getTranslation().ui.enquiry;
+    const done = (ok) => {
+      if (status) status.textContent = ok ? e.copied : e.copyFailed;
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastDraftText).then(() => done(true), () => done(false));
+    } else {
+      done(false);
+    }
+  }
+
+  function initEnquiryForm() {
+    const form = document.getElementById('enquiry-form');
+    if (!form) return;
+    const dateInput = document.getElementById('enquiry-date');
+    if (dateInput) dateInput.setAttribute('min', todayIso());
+
+    Object.keys(enquiryFieldIds).forEach((key) => {
+      const input = document.getElementById(enquiryFieldIds[key]);
+      if (!input) return;
+      input.addEventListener('blur', () => validateEnquiryField(key));
+      input.addEventListener('input', () => {
+        if (input.getAttribute('aria-invalid') === 'true') validateEnquiryField(key);
+      });
+    });
+
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      let firstInvalid = null;
+      Object.keys(enquiryFieldIds).forEach((key) => {
+        if (!validateEnquiryField(key) && !firstInvalid) firstInvalid = document.getElementById(enquiryFieldIds[key]);
+      });
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+      showDraft();
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Supporting sections
+     ------------------------------------------------------------------------ */
+  function renderWhyChooseUs() {
+    const container = document.getElementById('why-grid');
+    if (!container) return;
+    container.innerHTML = getTranslation()
+      .why.items.map((item) => `<li class="why-item"><h4>${escapeHtml(item.title)}</h4><p>${escapeHtml(item.description)}</p></li>`)
       .join('');
   }
 
   function renderGallery() {
     const container = document.getElementById('gallery-grid');
     if (!container) return;
-    const t = getTranslation(currentLang);
-
-    container.innerHTML = SITE_CONFIG.images.gallery
-      .map((imgMeta, idx) => {
+    const t = getTranslation();
+    const order = SITE_CONFIG.galleryFeatured || SITE_CONFIG.images.gallery.map((_, i) => i);
+    container.innerHTML = order
+      .map((idx, pos) => {
+        const meta = SITE_CONFIG.images.gallery[idx];
         const copy = t.gallerySection.items[idx] || { alt: '', caption: '' };
+        if (!meta) return '';
         return `
-      <a
-        href="${escapeHtml(imgMeta.src)}"
-        class="glightbox gallery-item"
-        data-gallery="satvik-catering"
-        data-glightbox="description: ${escapeHtml(copy.caption)}"${aosAttrs((idx % 3) * 60)}
-        aria-label="${escapeHtml(t.a11y.openPhoto)}: ${escapeHtml(copy.caption)}"
-      >
-        <img
-          src="${escapeHtml(imgMeta.src)}"
-          alt="${escapeHtml(copy.alt)}"
-          width="${imgMeta.width}"
-          height="${imgMeta.height}"
-          loading="lazy"
-          decoding="async"
-        />
-        <span class="gallery-overlay" aria-hidden="true">
-          <i data-lucide="zoom-in"></i>
-        </span>
-      </a>
-    `;
+        <a href="${escapeHtml(meta.src)}" class="glightbox gallery-item" data-gallery="satvik"
+           data-glightbox="description: ${escapeHtml(copy.caption)}"
+           aria-label="${escapeHtml(t.a11y.openPhoto)}: ${escapeHtml(copy.caption)}">
+          <img src="${escapeHtml(meta.src)}" alt="${escapeHtml(copy.alt)}" width="${meta.width}" height="${meta.height}"
+               loading="lazy" decoding="async"${pos === 0 ? ' sizes="(min-width: 900px) 66vw, 100vw"' : ''} />
+        </a>`;
       })
       .join('');
   }
@@ -1973,827 +3162,368 @@ const SITE_CONFIG = {
   function renderTestimonials() {
     const container = document.getElementById('reviews-wrapper');
     if (!container) return;
-    const t = getTranslation(currentLang);
-
-    container.innerHTML = t.reviewsSection.items
-      .map((review) => {
-        const stars = Array.from({ length: review.rating })
-          .map(() => '<i data-lucide="star" class="star-icon" aria-hidden="true"></i>')
-          .join('');
-        return `
-        <div class="swiper-slide">
-          <article class="review-card">
-            <div class="review-stars" aria-label="${review.rating} ${escapeHtml(t.a11y.starsOutOfFive)}">
-              ${stars}
-            </div>
-            <blockquote class="review-quote">“${escapeHtml(review.text)}”</blockquote>
-            <footer class="review-author">
-              <p class="review-name">${escapeHtml(review.name)}</p>
-              <p class="review-event">${escapeHtml(review.eventType)}</p>
-            </footer>
-          </article>
-        </div>
-      `;
-      })
-      .join('');
-  }
-
-  /**
-   * 4B. Cuisine Filter Tabs, Menu Share / Print, Budget Estimator & FAQ Accordion
-   */
-  function formatInr(amount) {
-    try {
-      return `₹${Number(amount).toLocaleString('en-IN')}`;
-    } catch (_) {
-      return `₹${amount}`;
-    }
-  }
-
-  function renderCuisineTabs() {
-    const tabsEl = document.getElementById('cuisine-tabs');
-    if (!tabsEl) return;
-    const ct = getTranslation(currentLang).cuisineTabs;
-    const keys = ['all', 'maharashtrian', 'northIndian', 'jain', 'pooja'];
-
-    tabsEl.innerHTML = keys
-      .map((key) => {
-        const isActive = activeCuisine === key;
-        return `
-        <button
-          type="button"
-          role="tab"
-          class="cuisine-tab${isActive ? ' is-active' : ''}"
-          data-cuisine="${key}"
-          aria-selected="${isActive ? 'true' : 'false'}"
-        >
-          ${escapeHtml(ct[key])}
-        </button>
-      `;
-      })
-      .join('');
-
-    tabsEl.querySelectorAll('.cuisine-tab').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const next = btn.getAttribute('data-cuisine');
-        if (next && next !== activeCuisine) {
-          activeCuisine = next;
-          renderCuisineTabs();
-          renderCuisineSpotlight();
-          refreshIcons();
-        }
-      });
-    });
-  }
-
-  function renderCuisineSpotlight() {
-    const panel = document.getElementById('cuisine-spotlight');
-    if (!panel) return;
-
-    if (activeCuisine === 'all') {
-      panel.hidden = true;
-      panel.innerHTML = '';
-      return;
-    }
-
-    const ct = getTranslation(currentLang).cuisineTabs;
-    const spot = ct.spotlights && ct.spotlights[activeCuisine];
-    if (!spot) {
-      panel.hidden = true;
-      return;
-    }
-
-    const waUrl = buildWhatsAppUrl(spot.waText);
-    const dishesHtml = spot.dishes
-      .map(
-        (dish) => `
-      <li>
-        <i data-lucide="check" aria-hidden="true"></i>
-        <span>${escapeHtml(dish)}</span>
-      </li>
-    `
+    container.innerHTML = getTranslation()
+      .reviewsSection.items.map(
+        (r) => `
+        <figure class="review">
+          <blockquote>“${escapeHtml(r.text)}”</blockquote>
+          <figcaption><strong>${escapeHtml(r.name)}</strong> · ${escapeHtml(r.eventType)}</figcaption>
+        </figure>`
       )
       .join('');
-
-    panel.innerHTML = `
-      <div class="spotlight-inner">
-        <div class="spotlight-head">
-          <div>
-            <h3>${escapeHtml(spot.title)}</h3>
-            <p>${escapeHtml(spot.summary)}</p>
-          </div>
-          <div class="spotlight-price">
-            <span>${escapeHtml(ct.startingFrom)}</span>
-            <strong>${escapeHtml(spot.price)}</strong>
-          </div>
-        </div>
-        <ul class="spotlight-dishes">
-          ${dishesHtml}
-        </ul>
-        <div class="spotlight-actions">
-          <a href="${escapeHtml(waUrl)}" class="btn btn--primary" target="_blank" rel="noopener noreferrer">
-            <i data-lucide="message-circle" aria-hidden="true"></i>
-            <span>${escapeHtml(ct.enquireMenu)}</span>
-          </a>
-        </div>
-      </div>
-    `;
-    panel.hidden = false;
-  }
-
-  function initMenuShareAndPrint() {
-    const shareBtn = document.getElementById('share-menu-whatsapp');
-    const printBtn = document.getElementById('print-menu-btn');
-
-    if (shareBtn) {
-      shareBtn.addEventListener('click', () => {
-        const t = getTranslation(currentLang);
-        const pkgs = t.menuSection.packages
-          .map((pkg, idx) => {
-            const meta = SITE_CONFIG.packageMeta[idx];
-            return `• *${pkg.name}* — ${meta.price}/${t.menuSection.perPlate}: ${pkg.tagline}`;
-          })
-          .join('\n');
-
-        const pageUrl =
-          window.location.href && window.location.href.startsWith('http')
-            ? `\n${window.location.href.split('#')[0]}#menu`
-            : '';
-
-        const shareMessage = [
-          t.menuActions.shareIntro,
-          '',
-          pkgs,
-          '',
-          `${t.menuActions.shareFooter} ${SITE_CONFIG.contact.phoneDisplay}${pageUrl}`,
-        ].join('\n');
-
-        // wa.me/?text=... opens WhatsApp contact / family group picker directly
-        const shareUrl = `https://wa.me/?text=${encodeURIComponent(shareMessage)}`;
-        const link = document.createElement('a');
-        link.href = shareUrl;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      });
-    }
-
-    if (printBtn) {
-      printBtn.addEventListener('click', () => {
-        window.print();
-      });
-    }
-  }
-
-  function renderEstimator() {
-    const pkgWrap = document.getElementById('estimator-packages');
-    const addonsWrap = document.getElementById('estimator-addons');
-    if (!pkgWrap || !addonsWrap) return;
-
-    const t = getTranslation(currentLang);
-    const est = t.estimator;
-
-    pkgWrap.innerHTML = t.menuSection.packages
-      .map((pkg, idx) => {
-        const meta = SITE_CONFIG.packageMeta[idx];
-        const active = estimatorState.pkgIndex === idx;
-        return `
-        <button
-          type="button"
-          role="radio"
-          class="est-pkg-btn${active ? ' is-selected' : ''}"
-          data-pkg-index="${idx}"
-          aria-checked="${active ? 'true' : 'false'}"
-        >
-          <span class="est-pkg-name">${escapeHtml(pkg.name)}</span>
-          <span class="est-pkg-price tabular-num">${escapeHtml(meta.price)}</span>
-        </button>
-      `;
-      })
-      .join('');
-
-    pkgWrap.querySelectorAll('.est-pkg-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        estimatorState.pkgIndex = Number(btn.getAttribute('data-pkg-index')) || 0;
-        renderEstimator();
-        updateEstimatorSummary();
-      });
-    });
-
-    addonsWrap.innerHTML = SITE_CONFIG.estimatorAddons
-      .map((addon) => {
-        const checked = estimatorState.addons.has(addon.key);
-        const label = est.addons[addon.key] || addon.key;
-        return `
-        <label class="est-addon-item${checked ? ' is-checked' : ''}">
-          <input
-            type="checkbox"
-            value="${escapeHtml(addon.key)}"
-            ${checked ? 'checked' : ''}
-          />
-          <span class="est-addon-text">${escapeHtml(label)}</span>
-          <span class="est-addon-price tabular-num">+₹${addon.amount}</span>
-        </label>
-      `;
-      })
-      .join('');
-
-    addonsWrap.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
-      cb.addEventListener('change', () => {
-        const key = cb.value;
-        if (cb.checked) {
-          estimatorState.addons.add(key);
-        } else {
-          estimatorState.addons.delete(key);
-        }
-        cb.closest('.est-addon-item')?.classList.toggle('is-checked', cb.checked);
-        updateEstimatorSummary();
-      });
-    });
-
-    updateEstimatorSummary();
-  }
-
-  function updateEstimatorSummary() {
-    const pkgEl = document.getElementById('est-summary-pkg');
-    const rateEl = document.getElementById('est-per-plate');
-    const guestsEl = document.getElementById('est-guests-count');
-    const totalEl = document.getElementById('est-total-amount');
-    const ctaEl = document.getElementById('est-whatsapp-cta');
-    if (!pkgEl || !rateEl || !guestsEl || !totalEl || !ctaEl) return;
-
-    const t = getTranslation(currentLang);
-    const est = t.estimator;
-    const pkgMeta = SITE_CONFIG.packageMeta[estimatorState.pkgIndex] || SITE_CONFIG.packageMeta[1];
-    const pkgCopy = t.menuSection.packages[estimatorState.pkgIndex] || t.menuSection.packages[1];
-
-    let addonPerPlate = 0;
-    const selectedAddonLabels = [];
-    SITE_CONFIG.estimatorAddons.forEach((addon) => {
-      if (estimatorState.addons.has(addon.key)) {
-        addonPerPlate += addon.amount;
-        selectedAddonLabels.push(`${est.addons[addon.key]} (+₹${addon.amount})`);
-      }
-    });
-
-    const perPlate = pkgMeta.amount + addonPerPlate;
-    const guests = Math.max(50, Math.min(1000, Number(estimatorState.guests) || 150));
-    const total = perPlate * guests;
-
-    pkgEl.textContent = `${pkgCopy.name} (${pkgMeta.price})`;
-    rateEl.textContent = `${formatInr(perPlate)} / ${t.menuSection.perPlate}`;
-    guestsEl.textContent = `${guests.toLocaleString('en-IN')} ${est.platesUnit}`;
-    totalEl.textContent = formatInr(total);
-
-    const waLines = [
-      est.waTitle,
-      '',
-      `*${est.waPkg}:* ${pkgCopy.name} (${pkgMeta.price})`,
-      `*${est.waGuests}:* ${guests}`,
-      `*${est.waAddons}:* ${selectedAddonLabels.length ? selectedAddonLabels.join(', ') : est.waNone}`,
-      `*${est.waRate}:* ${formatInr(perPlate)} / ${t.menuSection.perPlate}`,
-      `*${est.waTotal}:* ${formatInr(total)}`,
-    ];
-
-    ctaEl.setAttribute('href', buildWhatsAppUrl(waLines.join('\n')));
-  }
-
-  function initEstimatorInputs() {
-    const rangeInput = document.getElementById('estimator-guests-range');
-    const numInput = document.getElementById('estimator-guests-input');
-    if (!rangeInput || !numInput) return;
-
-    const syncGuests = (val) => {
-      const clamped = Math.max(50, Math.min(1000, Number(val) || 50));
-      estimatorState.guests = clamped;
-      rangeInput.value = String(clamped);
-      numInput.value = String(clamped);
-      updateEstimatorSummary();
-    };
-
-    rangeInput.addEventListener('input', () => syncGuests(rangeInput.value));
-    numInput.addEventListener('input', () => {
-      const raw = Number(numInput.value);
-      if (!Number.isNaN(raw) && raw >= 50 && raw <= 1000) {
-        estimatorState.guests = raw;
-        rangeInput.value = String(raw);
-        updateEstimatorSummary();
-      }
-    });
-    numInput.addEventListener('blur', () => syncGuests(numInput.value));
   }
 
   function renderFaqAccordion() {
     const container = document.getElementById('faq-list');
     if (!container) return;
-    const faqItems = getTranslation(currentLang).faqSection.items || [];
-
-    container.innerHTML = faqItems
-      .map(
-        (item, idx) => `
-      <div class="faq-item${idx === 0 ? ' is-open' : ''}">
-        <button
-          type="button"
-          class="faq-trigger"
-          aria-expanded="${idx === 0 ? 'true' : 'false'}"
-          aria-controls="faq-panel-${idx}"
-          id="faq-btn-${idx}"
-        >
-          <span>${escapeHtml(item.q)}</span>
-          <i data-lucide="chevron-down" class="faq-chevron" aria-hidden="true"></i>
-        </button>
-        <div
-          id="faq-panel-${idx}"
-          class="faq-panel"
-          role="region"
-          aria-labelledby="faq-btn-${idx}"
-          ${idx === 0 ? '' : 'hidden'}
-        >
-          <p>${escapeHtml(item.a)}</p>
-        </div>
-      </div>
-    `
-      )
-      .join('');
-
-    container.querySelectorAll('.faq-trigger').forEach((trigger) => {
-      trigger.addEventListener('click', () => {
-        const item = trigger.closest('.faq-item');
-        const panelId = trigger.getAttribute('aria-controls');
-        const panel = panelId ? document.getElementById(panelId) : null;
-        if (!item || !panel) return;
-
-        const isOpen = trigger.getAttribute('aria-expanded') === 'true';
-        trigger.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
-        item.classList.toggle('is-open', !isOpen);
-        panel.hidden = isOpen;
-      });
-    });
-
-    syncFaqSchema(faqItems);
-  }
-
-  function syncFaqSchema(faqItems) {
-    const script = document.getElementById('faq-schema');
-    if (!script) return;
-    const schema = {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: faqItems.map((item) => ({
-        '@type': 'Question',
-        name: item.q,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: item.a,
-        },
-      })),
-    };
-    script.textContent = JSON.stringify(schema, null, 2);
-  }
-
-  /**
-   * 5. Language Switcher Controller
-   */
-  function setLanguage(lang, persist) {
-    if (!SITE_CONFIG.supportedLanguages.includes(lang)) {
-      lang = SITE_CONFIG.defaultLanguage;
-    }
-    currentLang = lang;
-    if (persist) {
-      saveLanguagePreference(lang);
-    }
-
-    applyStaticTranslations(lang);
-    hydrateStaticContactAndImages();
-    syncJsonLdSchema();
-    renderWhyChooseUs();
-    renderServices();
-    renderCuisineTabs();
-    renderCuisineSpotlight();
-    renderPackages();
-    renderEstimator();
-    renderGallery();
-    renderTestimonials();
-    renderFaqAccordion();
-    initDynamicLibraries();
-  }
-
-  function initLanguageSwitchers() {
-    document.querySelectorAll('.lang-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const nextLang = btn.getAttribute('data-lang');
-        if (nextLang && nextLang !== currentLang) {
-          setLanguage(nextLang, true);
-        }
-      });
-    });
-  }
-
-  /**
-   * 6. Sticky Header & Mobile Full-Screen Menu
-   */
-  function initNavigation() {
-    const header = document.getElementById('site-header');
-    const menuToggle = document.getElementById('menu-toggle');
-    const mobileNav = document.getElementById('mobile-nav');
-    const mobileClose = document.getElementById('mobile-nav-close');
-
-    if (header) {
-      const onScroll = () => {
-        header.classList.toggle('is-scrolled', window.scrollY > 24);
-      };
-      onScroll();
-      window.addEventListener('scroll', onScroll, { passive: true });
-    }
-
-    if (!menuToggle || !mobileNav) return;
-
-    const openMenu = () => {
-      mobileNav.classList.add('is-open');
-      mobileNav.setAttribute('aria-hidden', 'false');
-      menuToggle.setAttribute('aria-expanded', 'true');
-      document.body.classList.add('nav-open');
-      if (mobileClose) mobileClose.focus();
-    };
-
-    const closeMenu = (restoreFocus) => {
-      mobileNav.classList.remove('is-open');
-      mobileNav.setAttribute('aria-hidden', 'true');
-      menuToggle.setAttribute('aria-expanded', 'false');
-      document.body.classList.remove('nav-open');
-      if (restoreFocus) menuToggle.focus();
-    };
-
-    menuToggle.addEventListener('click', () => {
-      const isOpen = mobileNav.classList.contains('is-open');
-      if (isOpen) {
-        closeMenu(true);
-      } else {
-        openMenu();
-      }
-    });
-
-    if (mobileClose) {
-      mobileClose.addEventListener('click', () => closeMenu(true));
-    }
-
-    mobileNav.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => closeMenu(false));
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && mobileNav.classList.contains('is-open')) {
-        closeMenu(true);
-      }
-    });
-  }
-
-  /**
-   * 7. Trust Strip Count-Up Animation on Scroll
-   */
-  function initTrustCountUp() {
-    const counters = document.querySelectorAll('[data-count-target]');
-    if (!counters.length) return;
-
-    const setFinalValue = (el) => {
-      const target = Number(el.getAttribute('data-count-target'));
-      const suffix = el.getAttribute('data-count-suffix') || '';
-      el.textContent = `${target}${suffix}`;
-    };
-
-    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
-      counters.forEach(setFinalValue);
-      return;
-    }
-
-    const animateCounter = (el) => {
-      if (el.dataset.counted === 'true') return;
-      el.dataset.counted = 'true';
-
-      const target = Number(el.getAttribute('data-count-target'));
-      const suffix = el.getAttribute('data-count-suffix') || '';
-      const duration = 1200;
-      const startTime = performance.now();
-
-      function tick(now) {
-        const elapsed = now - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        const current = Math.round(eased * target);
-        el.textContent = `${current}${suffix}`;
-        if (progress < 1) {
-          requestAnimationFrame(tick);
-        } else {
-          el.textContent = `${target}${suffix}`;
-        }
-      }
-
-      requestAnimationFrame(tick);
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            animateCounter(entry.target);
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.35 }
+    const items = getTranslation().faqSection.items || [];
+    const openIdx = new Set(
+      Array.from(container.querySelectorAll('.faq-trigger[aria-expanded="true"]')).map((b) => b.dataset.idx)
     );
-
-    counters.forEach((el) => observer.observe(el));
-  }
-
-  /**
-   * 8. Enquiry Form Validation & Localized WhatsApp Redirect
-   */
-  function initEnquiryForm() {
-    const form = document.getElementById('enquiry-form');
-    if (!form) return;
-
-    const dateInput = document.getElementById('enquiry-date');
-    if (dateInput) {
-      const today = new Date();
-      const yyyy = today.getFullYear();
-      const mm = String(today.getMonth() + 1).padStart(2, '0');
-      const dd = String(today.getDate()).padStart(2, '0');
-      dateInput.setAttribute('min', `${yyyy}-${mm}-${dd}`);
-    }
-
-    const feedbackBox = document.getElementById('enquiry-feedback');
-    const fields = {
-      name: document.getElementById('enquiry-name'),
-      phone: document.getElementById('enquiry-phone'),
-      eventType: document.getElementById('enquiry-event-type'),
-      date: dateInput,
-      guests: document.getElementById('enquiry-guests'),
-      message: document.getElementById('enquiry-message'),
-    };
-
-    function setFieldError(input, message) {
-      if (!input) return;
-      const errorEl = document.getElementById(`${input.id}-error`);
-      if (message) {
-        input.setAttribute('aria-invalid', 'true');
-        input.classList.add('is-invalid');
-        if (errorEl) errorEl.textContent = message;
-      } else {
-        input.removeAttribute('aria-invalid');
-        input.classList.remove('is-invalid');
-        if (errorEl) errorEl.textContent = '';
-      }
-    }
-
-    function validateField(key) {
-      const input = fields[key];
-      if (!input) return true;
-      const val = input.value.trim();
-      const errMsgs = getTranslation(currentLang).enquiry.errors;
-
-      if (key === 'name' && val.length < 2) {
-        setFieldError(input, errMsgs.name);
-        return false;
-      }
-
-      if (key === 'phone') {
-        const digits = val.replace(/\D/g, '');
-        const isValidIndian =
-          (digits.length === 10 && /^[6-9]/.test(digits)) ||
-          (digits.length === 12 && digits.startsWith('91') && /^[6-9]/.test(digits.slice(2)));
-        if (!isValidIndian) {
-          setFieldError(input, errMsgs.phone);
-          return false;
-        }
-      }
-
-      if (key === 'eventType' && !val) {
-        setFieldError(input, errMsgs.eventType);
-        return false;
-      }
-
-      if (key === 'date' && !val) {
-        setFieldError(input, errMsgs.date);
-        return false;
-      }
-
-      if (key === 'guests') {
-        const count = Number(val);
-        if (!val || Number.isNaN(count) || count < 50 || count > 5000) {
-          setFieldError(input, errMsgs.guests);
-          return false;
-        }
-      }
-
-      setFieldError(input, '');
-      return true;
-    }
-
-    Object.keys(fields).forEach((key) => {
-      const input = fields[key];
-      if (!input) return;
-      input.addEventListener('blur', () => validateField(key));
-      input.addEventListener('input', () => {
-        if (input.classList.contains('is-invalid')) {
-          validateField(key);
-        }
-      });
-    });
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const t = getTranslation(currentLang);
-      const eq = t.enquiry;
-
-      const keysToValidate = ['name', 'phone', 'eventType', 'date', 'guests'];
-      let firstInvalid = null;
-
-      keysToValidate.forEach((key) => {
-        const ok = validateField(key);
-        if (!ok && !firstInvalid) {
-          firstInvalid = fields[key];
-        }
-      });
-
-      if (firstInvalid) {
-        firstInvalid.focus();
-        if (feedbackBox) {
-          feedbackBox.hidden = true;
-        }
-        return;
-      }
-
-      const nameVal = fields.name.value.trim();
-      const phoneVal = fields.phone.value.trim();
-      const eventVal = fields.eventType.value.trim();
-      const dateVal = fields.date.value.trim();
-      const guestsVal = fields.guests.value.trim();
-      const msgVal = fields.message ? fields.message.value.trim() : '';
-
-      const formattedDate = dateVal
-        ? new Date(`${dateVal}T00:00:00`).toLocaleDateString(t.locale, {
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric',
-          })
-        : dateVal;
-
-      const lines = [
-        eq.waIntro,
-        '',
-        `*${eq.waName}:* ${nameVal}`,
-        `*${eq.waPhone}:* ${phoneVal}`,
-        `*${eq.waEvent}:* ${eventVal}`,
-        `*${eq.waDate}:* ${formattedDate}`,
-        `*${eq.waGuests}:* ${guestsVal}`,
-      ];
-
-      if (msgVal) {
-        lines.push(`*${eq.waNotes}:* ${msgVal}`);
-      }
-
-      const waUrl = buildWhatsAppUrl(lines.join('\n'));
-
-      if (feedbackBox) {
-        feedbackBox.innerHTML = `
-          <div class="feedback-content">
-            <strong>${escapeHtml(eq.feedbackTitle)}</strong>
-            <p>${escapeHtml(eq.feedbackBody)}</p>
-            <a href="${escapeHtml(waUrl)}" class="btn btn--green btn--sm" target="_blank" rel="noopener noreferrer">
-              ${escapeHtml(eq.feedbackBtn)}
-            </a>
+    container.innerHTML = items
+      .map((item, idx) => {
+        const open = openIdx.has(String(idx));
+        return `
+        <div class="faq-item">
+          <h3>
+            <button type="button" class="faq-trigger" id="faq-btn-${idx}" data-idx="${idx}"
+                    aria-expanded="${open}" aria-controls="faq-panel-${idx}">
+              <span>${escapeHtml(item.q)}</span>${icon('i-chevron')}
+            </button>
+          </h3>
+          <div class="faq-panel" id="faq-panel-${idx}" role="region" aria-labelledby="faq-btn-${idx}"${open ? '' : ' hidden'}>
+            <p>${escapeHtml(item.a)}</p>
           </div>
-        `;
-        feedbackBox.hidden = false;
-      }
-
-      const tempLink = document.createElement('a');
-      tempLink.href = waUrl;
-      tempLink.target = '_blank';
-      tempLink.rel = 'noopener noreferrer';
-      document.body.appendChild(tempLink);
-      tempLink.click();
-      document.body.removeChild(tempLink);
-    });
+        </div>`;
+      })
+      .join('');
+    syncFaqSchema(items);
   }
 
-  /**
-   * 9. Keep Floating WhatsApp Button Clear of Form Submit & Footer Links
-   */
-  function initFloatingWhatsAppSafety() {
-    const floatBtn = document.getElementById('floating-whatsapp');
-    if (!floatBtn || !('IntersectionObserver' in window)) return;
-
-    const protectedTargets = [
-      document.getElementById('enquiry-submit'),
-      document.getElementById('site-footer'),
-    ].filter(Boolean);
-
-    if (!protectedTargets.length) return;
-
-    const overlapping = new Set();
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            overlapping.add(entry.target);
-          } else {
-            overlapping.delete(entry.target);
-          }
-        });
-        floatBtn.classList.toggle('is-tucked', overlapping.size > 0);
-      },
-      {
-        rootMargin: '0px 0px -10px 0px',
-        threshold: 0.25,
-      }
-    );
-
-    protectedTargets.forEach((el) => observer.observe(el));
-  }
-
-  /**
-   * 10. Initialise / Re-Initialise CDN Libraries (Lucide, GLightbox, Swiper, AOS)
-   */
-  function initDynamicLibraries() {
-    refreshIcons();
-
+  function initLightbox() {
     if (lightboxInstance && typeof lightboxInstance.destroy === 'function') {
       lightboxInstance.destroy();
       lightboxInstance = null;
     }
     if (typeof window.GLightbox === 'function' && document.querySelector('.glightbox')) {
-      lightboxInstance = window.GLightbox({
-        selector: '.glightbox',
-        touchNavigation: true,
-        loop: true,
-        zoomable: true,
-        closeOnOutsideClick: true,
-      });
-    }
-
-    if (swiperInstance && typeof swiperInstance.destroy === 'function') {
-      swiperInstance.destroy(true, true);
-      swiperInstance = null;
-    }
-    if (typeof window.Swiper === 'function' && document.querySelector('.reviews-swiper')) {
-      swiperInstance = new window.Swiper('.reviews-swiper', {
-        slidesPerView: 1,
-        spaceBetween: 20,
-        loop: true,
-        grabCursor: true,
-        autoplay: prefersReducedMotion
-          ? false
-          : {
-              delay: 5000,
-              disableOnInteraction: false,
-              pauseOnMouseEnter: true,
-            },
-        pagination: {
-          el: '.reviews-pagination',
-          clickable: true,
-        },
-        breakpoints: {
-          768: {
-            slidesPerView: 2,
-            spaceBetween: 24,
-          },
-          1080: {
-            slidesPerView: 3,
-            spaceBetween: 28,
-          },
-        },
-      });
-    }
-
-    if (!hasInitialBooted && window.AOS && typeof window.AOS.init === 'function') {
-      window.AOS.init({
-        duration: 600,
-        easing: 'ease-out-cubic',
-        once: true,
-        offset: 48,
-        disable: () => prefersReducedMotion,
-      });
+      lightboxInstance = window.GLightbox({ selector: '.glightbox', touchNavigation: true, loop: true });
     }
   }
 
-  /**
-   * Boot sequence
-   */
+  /* ------------------------------------------------------------------------
+     Menu share & print (share goes to a contact the visitor picks; no business number)
+     ------------------------------------------------------------------------ */
+  function shareMenu() {
+    const t = getTranslation();
+    const pk = t.ui.packages;
+    const lines = [pk.shareIntro, ''];
+    t.menuSection.packages.forEach((pkg, idx) => {
+      const meta = SITE_CONFIG.packageMeta[idx];
+      if (meta) lines.push(`• *${pkg.name}* — ${formatInr(meta.amount)} ${pk.perPlate}: ${pkg.tagline}`);
+    });
+    lines.push('', pk.shareFooter);
+    if (isLive()) lines.push(SITE_CONFIG.contact.phoneDisplay);
+    if (/^https?:/.test(window.location.href)) {
+      const url = new URL(window.location.href);
+      url.hash = 'menu';
+      url.search = `?lang=${currentLang}`;
+      lines.push(url.href);
+    }
+    const link = document.createElement('a');
+    link.href = `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  /* ------------------------------------------------------------------------
+     Event wiring — every listener is attached once, at boot.
+     Rendering only replaces markup, so language switches never add handlers.
+     ------------------------------------------------------------------------ */
+  function initEstimatorInputs() {
+    const num = document.getElementById('estimator-guests-input');
+    const range = document.getElementById('estimator-guests-range');
+    const enq = document.getElementById('enquiry-guests');
+    const planner = document.getElementById('planner-form');
+
+    const readRaw = (input) => (input.validity && input.validity.badInput ? 'x' : input.value);
+    if (num) num.addEventListener('input', () => setGuests(readRaw(num), num));
+    if (range) range.addEventListener('input', () => setGuests(range.value, range));
+    if (enq) enq.addEventListener('input', () => setGuests(readRaw(enq), enq));
+
+    if (planner) {
+      planner.addEventListener('submit', (e) => e.preventDefault());
+      planner.addEventListener('change', (e) => {
+        const target = e.target;
+        if (target.name === 'pkg') {
+          estimatorState.pkgKey = target.value;
+          renderPackages();
+          updateEstimatorSummary();
+        } else if (target.name === 'addon') {
+          if (target.checked) estimatorState.addons.add(target.value);
+          else estimatorState.addons.delete(target.value);
+          updateEstimatorSummary();
+        }
+      });
+    }
+
+    ['planner-occasion', 'enquiry-occasion'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('change', () => {
+        estimatorState.occasion = el.value;
+        syncSelectValues();
+        updateEstimatorSummary();
+        if (id === 'enquiry-occasion' && el.getAttribute('aria-invalid') === 'true') validateEnquiryField('occasion');
+      });
+    });
+    ['planner-diet', 'enquiry-diet'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('change', () => {
+        estimatorState.diet = el.value;
+        syncSelectValues();
+        updateEstimatorSummary();
+      });
+    });
+  }
+
+  function handleAction(el, ev) {
+    const action = el.getAttribute('data-action');
+    switch (action) {
+      case 'plan-occasion':
+        estimatorState.occasion = el.getAttribute('data-occasion') || '';
+        syncSelectValues();
+        updateEstimatorSummary();
+        break; // the link itself moves to #budget-estimator
+      case 'plan-diet':
+        estimatorState.diet = el.getAttribute('data-diet') || 'none';
+        syncSelectValues();
+        updateEstimatorSummary();
+        break;
+      case 'choose-package':
+        estimatorState.pkgKey = el.getAttribute('data-pkg');
+        renderPackages();
+        renderEstimator();
+        scrollToId('budget-estimator');
+        break;
+      case 'guests-step':
+        stepGuests(Number(el.getAttribute('data-step')) || 0);
+        break;
+      case 'continue-to-enquiry':
+        estimatorState.includeEstimate = true;
+        renderEnquiryEstimate();
+        break;
+      case 'remove-estimate':
+        estimatorState.includeEstimate = false;
+        renderEnquiryEstimate();
+        break;
+      case 'spotlight-interest': {
+        const key = el.getAttribute('data-menu');
+        estimatorState.menuInterest = estimatorState.menuInterest === key ? '' : key;
+        renderCuisineSpotlight();
+        renderEnquiryEstimate();
+        break;
+      }
+      case 'remove-menu':
+        estimatorState.menuInterest = '';
+        renderCuisineSpotlight();
+        renderEnquiryEstimate();
+        break;
+      case 'copy-draft':
+        copyDraft();
+        break;
+      case 'edit-draft':
+        hideDraft();
+        break;
+      default:
+        return;
+    }
+    if (ev && el.tagName === 'BUTTON') ev.preventDefault();
+  }
+
+  function initDelegatedEvents() {
+    document.addEventListener('click', (ev) => {
+      const langBtn = ev.target.closest('.lang-btn');
+      if (langBtn) {
+        const next = langBtn.getAttribute('data-lang');
+        if (next && next !== currentLang) setLanguage(next, true);
+        return;
+      }
+      const tab = ev.target.closest('.cuisine-tab');
+      if (tab) {
+        activeCuisine = tab.getAttribute('data-cuisine');
+        renderCuisineTabs();
+        renderCuisineSpotlight();
+        const again = document.getElementById(`cuisine-tab-${activeCuisine}`);
+        if (again) again.focus();
+        return;
+      }
+      const faq = ev.target.closest('.faq-trigger');
+      if (faq) {
+        const open = faq.getAttribute('aria-expanded') === 'true';
+        faq.setAttribute('aria-expanded', open ? 'false' : 'true');
+        const panel = document.getElementById(faq.getAttribute('aria-controls'));
+        if (panel) panel.hidden = open;
+        return;
+      }
+      const actionEl = ev.target.closest('[data-action]');
+      if (actionEl) handleAction(actionEl, ev);
+    });
+
+    // Arrow keys move between cuisine tabs (WAI-ARIA tabs pattern).
+    document.addEventListener('keydown', (ev) => {
+      const tab = ev.target.closest && ev.target.closest('.cuisine-tab');
+      if (!tab || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(ev.key)) return;
+      ev.preventDefault();
+      const idx = CUISINE_KEYS.indexOf(tab.getAttribute('data-cuisine'));
+      let next = idx;
+      if (ev.key === 'ArrowRight') next = (idx + 1) % CUISINE_KEYS.length;
+      if (ev.key === 'ArrowLeft') next = (idx - 1 + CUISINE_KEYS.length) % CUISINE_KEYS.length;
+      if (ev.key === 'Home') next = 0;
+      if (ev.key === 'End') next = CUISINE_KEYS.length - 1;
+      activeCuisine = CUISINE_KEYS[next];
+      renderCuisineTabs();
+      renderCuisineSpotlight();
+      const el = document.getElementById(`cuisine-tab-${activeCuisine}`);
+      if (el) el.focus();
+    });
+
+    const shareBtn = document.getElementById('share-menu-whatsapp');
+    if (shareBtn) shareBtn.addEventListener('click', shareMenu);
+    const printBtn = document.getElementById('print-menu-btn');
+    if (printBtn) printBtn.addEventListener('click', () => window.print());
+  }
+
+  /* ------------------------------------------------------------------------
+     Navigation drawer (focus trap, Escape, background made inert)
+     ------------------------------------------------------------------------ */
+  function initNavigation() {
+    const toggle = document.getElementById('menu-toggle');
+    const drawer = document.getElementById('mobile-nav');
+    const closeBtn = document.getElementById('mobile-nav-close');
+    if (!toggle || !drawer) return;
+    const background = ['site-header', 'main-content', 'site-footer', 'floating-action']
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    const focusables = () =>
+      Array.from(drawer.querySelectorAll('a[href], button:not([disabled])')).filter((el) => el.offsetParent !== null);
+
+    const open = () => {
+      drawer.hidden = false;
+      drawer.classList.add('is-open');
+      toggle.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('nav-open');
+      background.forEach((el) => el.setAttribute('inert', ''));
+      (closeBtn || focusables()[0]).focus();
+    };
+    const close = (restoreFocus) => {
+      if (drawer.hidden) return;
+      drawer.hidden = true;
+      drawer.classList.remove('is-open');
+      toggle.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('nav-open');
+      background.forEach((el) => el.removeAttribute('inert'));
+      if (restoreFocus) toggle.focus();
+    };
+
+    toggle.addEventListener('click', open);
+    if (closeBtn) closeBtn.addEventListener('click', () => close(true));
+    drawer.addEventListener('click', (ev) => {
+      if (ev.target === drawer) close(true);
+      if (ev.target.closest('a[href]')) close(false);
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (drawer.hidden) return;
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        close(true);
+      } else if (ev.key === 'Tab') {
+        const items = focusables();
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (ev.shiftKey && document.activeElement === first) {
+          ev.preventDefault();
+          last.focus();
+        } else if (!ev.shiftKey && document.activeElement === last) {
+          ev.preventDefault();
+          first.focus();
+        }
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1100) close(false);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Floating action: tucked away near the hero, planner, enquiry and footer
+     ------------------------------------------------------------------------ */
+  function initFloatingAction() {
+    const btn = document.getElementById('floating-action');
+    if (!btn) return;
+    btn.hidden = false;
+    btn.classList.add('is-tucked');
+    if (!('IntersectionObserver' in window)) return;
+    const watched = ['top', 'budget-estimator', 'enquiry', 'site-footer']
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+    const visible = new Set();
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => (en.isIntersecting ? visible.add(en.target) : visible.delete(en.target)));
+        const tucked = visible.size > 0;
+        btn.classList.toggle('is-tucked', tucked);
+        if (tucked) btn.setAttribute('tabindex', '-1');
+        else btn.removeAttribute('tabindex');
+      },
+      { threshold: 0 }
+    );
+    watched.forEach((el) => io.observe(el));
+  }
+
+  /* ------------------------------------------------------------------------
+     Language switch & boot
+     ------------------------------------------------------------------------ */
+  function setLanguage(lang, persist) {
+    if (!SITE_CONFIG.supportedLanguages.includes(lang)) lang = SITE_CONFIG.defaultLanguage;
+    currentLang = lang;
+    if (persist) saveLanguagePreference(lang);
+
+    applyStaticTranslations(lang);
+    hydrateStaticContactAndImages();
+    syncJsonLdSchema();
+    renderOccasions();
+    renderSelects();
+    renderPackages();
+    renderCuisineTabs();
+    renderCuisineSpotlight();
+    renderEstimator(); // also refreshes the summary, enquiry estimate and an open draft
+    syncGuestInputs(null);
+    renderWhyChooseUs();
+    renderGallery();
+    renderTestimonials();
+    renderFaqAccordion();
+    initLightbox();
+
+    // Re-translate any visible enquiry errors without clearing the visitor's input.
+    Object.keys(enquiryFieldIds).forEach((key) => {
+      const input = document.getElementById(enquiryFieldIds[key]);
+      if (input && input.getAttribute('aria-invalid') === 'true') validateEnquiryField(key);
+    });
+  }
+
   function boot() {
-    const initialLang = detectInitialLanguage();
-    setLanguage(initialLang, false);
-    hasInitialBooted = true;
-    initLanguageSwitchers();
-    initMenuShareAndPrint();
+    initDelegatedEvents();
     initEstimatorInputs();
-    initNavigation();
-    initTrustCountUp();
     initEnquiryForm();
-    initFloatingWhatsAppSafety();
+    initNavigation();
+    setLanguage(detectInitialLanguage(), false);
+    initFloatingAction();
   }
 
   if (document.readyState === 'loading') {
